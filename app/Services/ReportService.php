@@ -22,6 +22,8 @@ class ReportService
         'outstanding' => 'Outstanding balances',
         'stays' => 'Stays in the period',
         'nationality' => 'Guests by nationality',
+        'extras' => 'Extra charges by category (folio)',
+        'orders' => 'Restaurant orders',
     ];
 
     /** Figures for one business date. */
@@ -51,6 +53,13 @@ class ReportService
 
         $extras = FolioItem::query()->where('voided', false)->where('posted_on', $date)->get()->groupBy('category')
             ->map(fn ($g) => ['amount' => round($g->sum('amount'), 2), 'tax' => round($g->sum('tax_amount'), 2)]);
+
+        // Restaurant bills paid at the table never reach a room folio, so add them here.
+        $tableOrders = \App\Models\Order::query()->where('status', 'billed')->whereNotNull('payment_method')->whereDate('billed_at', $date)->get();
+        if ($tableOrders->isNotEmpty()) {
+            $rest = $extras->get('restaurant', ['amount' => 0, 'tax' => 0]);
+            $extras->put('restaurant', ['amount' => round($rest['amount'] + $tableOrders->sum('subtotal'), 2), 'tax' => round($rest['tax'] + $tableOrders->sum('tax_total'), 2)]);
+        }
 
         $pay = Payment::query()->where('status', 'paid')->whereDate('paid_at', $date)->get();
         $byMethod = [];
@@ -93,6 +102,8 @@ class ReportService
             'outstanding' => self::outstanding(),
             'stays' => self::stays($from, $to),
             'nationality' => self::nationality($from, $to),
+            'extras' => self::extras($from, $to),
+            'orders' => self::orders($from, $to),
             default => self::daily($from, $to),
         };
     }
@@ -184,5 +195,28 @@ class ReportService
             ->groupBy(fn ($r) => $r->guest?->nationality ?: 'Unknown')->map(fn ($g, $n) => [$n, $g->count(), $g->sum(fn ($r) => $r->nights())])->sortByDesc(1)->values()->all();
 
         return ['title' => self::REPORTS['nationality'], 'columns' => ['Nationality', 'Bookings', 'Room-nights'], 'rows' => $rows, 'totals' => null, 'money' => []];
+    }
+
+    private static function extras(Carbon $from, Carbon $to): array
+    {
+        $items = FolioItem::query()->where('voided', false)->whereBetween('posted_on', [$from->toDateString(), $to->toDateString()])->get()->groupBy('category');
+        $rows = [];
+        foreach ($items as $cat => $g) {
+            $rows[] = [config('hotel.folio_categories.'.$cat, ucfirst($cat)), $g->count(), round($g->sum('amount'), 2), round($g->sum('tax_amount'), 2), round($g->sum('total'), 2)];
+        }
+        $totals = ['Total', array_sum(array_column($rows, 1)), round(array_sum(array_column($rows, 2)), 2), round(array_sum(array_column($rows, 3)), 2), round(array_sum(array_column($rows, 4)), 2)];
+
+        return ['title' => self::REPORTS['extras'], 'columns' => ['Category', 'Charges', 'Amount', 'GST', 'Total'], 'rows' => $rows, 'totals' => $totals, 'money' => [2, 3, 4]];
+    }
+
+    private static function orders(Carbon $from, Carbon $to): array
+    {
+        $orders = \App\Models\Order::query()->with('room')->whereBetween(\Illuminate\Support\Facades\DB::raw('date(created_at)'), [$from->toDateString(), $to->toDateString()])->orderBy('id')->get();
+        $rows = $orders->map(fn ($o) => [$o->number, $o->created_at->format('d M Y H:i'), \App\Services\OrderService::TYPES[$o->type] ?? $o->type, $o->room ? 'Room '.$o->room->number : (string) $o->table_label,
+            $o->status === 'billed' ? ($o->payment_method ?: 'room') : $o->status, (float) $o->subtotal, (float) $o->tax_total, (float) $o->total])->all();
+        $billed = $orders->where('status', 'billed');
+        $totals = ['Billed', $billed->count().' orders', '', '', '', round($billed->sum('subtotal'), 2), round($billed->sum('tax_total'), 2), round($billed->sum('total'), 2)];
+
+        return ['title' => self::REPORTS['orders'], 'columns' => ['Bill', 'Time', 'Type', 'Table / room', 'Status / paid by', 'Subtotal', 'GST', 'Total'], 'rows' => $rows, 'totals' => $totals, 'money' => [5, 6, 7]];
     }
 }

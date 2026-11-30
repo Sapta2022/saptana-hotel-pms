@@ -11,6 +11,11 @@ class OrderItem extends Model
 
     public $timestamps = false;
 
+    protected function casts(): array
+    {
+        return ['sent_at' => 'datetime'];
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

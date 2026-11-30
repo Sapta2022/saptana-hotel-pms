@@ -7,7 +7,7 @@
 | 3 | Check-in/out, ID capture, Form C sheet + 24h clock, guest database, walk-ins, room change, date change, activity log | Done, tested |
 | 4 | Folio (extra charges, void with reason), split bills with one GST invoice per bill, company credit accounts with limits and statements, cash shifts with count and difference, night audit with day lock, reports with CSV | Done, tested |
 | 5 | Housekeeping board (auto tasks on checkout and room moves, checklists, inspection, stay-over plan), maintenance tickets (block a room, photos), lost and found, staff-app panels | Done, tested |
-| 6 | Restaurant and room-service POS, KOT, minibar, laundry, spa | |
+| 6 | Restaurant and room-service orders (KOT, kitchen screen, sold-out toggles, charge to room or pay at table, printable bill), minibar/laundry/spa/transport room charges, menu and price lists | Done, tested |
 | 7 | Roster, leave, attendance with location check, payroll CSV | |
 | 8 | iCal sync, rate plans, packages, group blocks, channel adapter (stub) | |
 | 9 | Multi-hotel, subscriptions (stub), Tally export, onboarding, isolation tests | |

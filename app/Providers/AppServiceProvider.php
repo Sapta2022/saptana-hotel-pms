@@ -35,6 +35,12 @@ class AppServiceProvider extends ServiceProvider
                     ->orderByRaw("case priority when 'urgent' then 0 when 'high' then 1 when 'normal' then 2 else 3 end")->orderBy('id')->get()
                 : collect()];
         };
+        $panels['staff.panels.kitchen'] = function () {
+            $u = auth()->user();
+            $show = $u && $u->role === 'kitchen';
+
+            return ['show' => $show, 'orders' => $show ? \App\Models\Order::query()->with(['room', 'items'])->whereIn('status', ['sent', 'ready'])->orderBy('updated_at')->get() : collect()];
+        };
         $panels['staff.panels.maintenance'] = function () {
             $u = auth()->user();
             $show = $u && $u->role === 'maintenance';

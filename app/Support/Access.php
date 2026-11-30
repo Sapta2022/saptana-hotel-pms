@@ -20,6 +20,7 @@ class Access
         'reports' => ['label' => 'Reports', 'roles' => ['manager', 'accountant']],
         'housekeeping' => ['label' => 'Housekeeping', 'roles' => ['manager', 'front_desk', 'housekeeping']],
         'maintenance' => ['label' => 'Maintenance', 'roles' => ['manager', 'front_desk', 'housekeeping', 'maintenance']],
+        'services' => ['label' => 'Room charges (minibar, laundry, spa)', 'roles' => ['manager', 'front_desk', 'housekeeping']],
         'pos' => ['label' => 'Restaurant & services', 'roles' => ['manager', 'front_desk', 'kitchen']],
         'rates' => ['label' => 'Rates & offers', 'roles' => ['manager']],
         'distribution' => ['label' => 'OTA & channels', 'roles' => ['manager']],
