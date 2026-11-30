@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SubscriptionInvoice extends Model
 {
+    use \App\Models\Concerns\PlainDates;
     protected $guarded = [];
 
     protected function casts(): array

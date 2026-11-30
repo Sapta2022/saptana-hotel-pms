@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SeasonalRate extends Model
 {
+    use \App\Models\Concerns\PlainDates;
     use BelongsToHotel;
 
     protected $guarded = [];

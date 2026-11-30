@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class RosterShift extends Model
 {
+    use \App\Models\Concerns\PlainDates;
     use BelongsToHotel;
 
     protected $guarded = [];

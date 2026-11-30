@@ -3,7 +3,7 @@
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Public booking site, back office, reservations, room chart, staff app (PWA) | Done, tested |
-| 2 | Payments (Razorpay test mode / demo), email + WhatsApp (log stub), GST invoices, CSV export | Next |
+| 2 | Payments (Razorpay live API + demo mode), email + WhatsApp (log + wa.me link), GST invoices, CSV export | Done, tested |
 | 3 | Check-in/out, ID capture, Form C sheet, guest database, walk-ins | |
 | 4 | Folio, split bills, credit accounts, cash shifts, night audit, reports | |
 | 5 | Housekeeping board, checklists, maintenance, lost and found | |

@@ -107,6 +107,10 @@ class PublicController extends Controller
         ]);
         $d['addons'] = collect($d['addons'] ?? [])->map(fn ($q) => (int) $q)->filter()->all();
         $d['source'] = 'website';
+        // Never leave a guest on a payment page that cannot take money: fall back to pay-at-hotel.
+        if (($d['payment_mode'] ?? 'pay_at_hotel') !== 'pay_at_hotel' && ! \App\Services\PaymentGateway::available()) {
+            $d['payment_mode'] = 'pay_at_hotel';
+        }
 
         try {
             $res = BookingService::create($d);

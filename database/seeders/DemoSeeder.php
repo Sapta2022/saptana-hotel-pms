@@ -33,6 +33,7 @@ class DemoSeeder extends Seeder
             'free_cancel_days' => 2, 'advance_percent' => 25,
         ]);
         Tenant::set($hotel->id);
+        \App\Services\Messenger::seedDefaults($hotel);
 
         // Staff logins (password for all: "password")
         User::create(['name' => 'Owner', 'email' => 'owner@example.com', 'password' => 'password', 'role' => 'owner', 'hotel_id' => $hotel->id]);

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Guest extends Model
 {
+    use \App\Models\Concerns\PlainDates;
     use BelongsToHotel;
 
     protected $guarded = [];

@@ -21,7 +21,7 @@
         @foreach ($r->addons as $a)<tr><td>{{ $a->name }}</td><td class="num">&#8377;{{ number_format($a->total, 2) }}</td><td></td></tr>@endforeach
         <tr><th>Total incl. GST</th><th class="num">&#8377;{{ number_format($r->total_amount, 2) }}</th><th></th></tr>
     </table>
-    @stack('money-panel')
+    @include('admin.reservations._money')
 </div>
 </div>
 <div class="card" style="margin-top:14px">

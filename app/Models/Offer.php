@@ -7,6 +7,7 @@ use App\Models\Concerns\BelongsToHotel;
 
 class Offer extends Model
 {
+    use \App\Models\Concerns\PlainDates;
     use BelongsToHotel;
 
     protected $guarded = [];

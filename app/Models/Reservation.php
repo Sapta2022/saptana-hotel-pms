@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Reservation extends Model
 {
+    use \App\Models\Concerns\PlainDates;
     use BelongsToHotel;
 
     protected $guarded = [];
@@ -33,6 +34,20 @@ class Reservation extends Model
     public function nights(): int
     {
         return max(1, (int) abs($this->check_in->diffInDays($this->check_out)));
+    }
+
+    /** Money received for this booking, net of refunds. */
+    public function paid(): float
+    {
+        $in = (float) $this->payments()->where('status', 'paid')->whereIn('type', ['payment', 'advance'])->sum('amount');
+        $out = (float) $this->payments()->where('status', 'paid')->where('type', 'refund')->sum('amount');
+
+        return round($in - $out, 2);
+    }
+
+    public function balance(): float
+    {
+        return round((float) $this->total_amount - $this->paid(), 2);
     }
 
     public function isOpen(): bool

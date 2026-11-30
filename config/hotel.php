@@ -2,6 +2,12 @@
 
 return [
     // Slug of the hotel shown on the public site when no domain match is found.
+    // Demo payments let you show the online-payment flow without a Razorpay account. Never enable on a live hotel.
+    'demo_payments' => env('HOTEL_DEMO_PAYMENTS', false),
+
+    // Unpaid online bookings release their rooms after this many hours.
+    'pending_hold_hours' => 24,
+
     'default_slug' => env('HOTEL_DEFAULT_SLUG', 'grand-saptana'),
 
     // GST on rooms: rate depends on the rate charged per night (effective 22 Sep 2025).

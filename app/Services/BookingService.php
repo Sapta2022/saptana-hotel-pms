@@ -101,6 +101,10 @@ class BookingService
             Activity::log('reservation.created', $res, $res->reference.' created ('.$res->source.')');
             Activity::notify('New booking '.$res->reference, ($guest?->name ?? 'Guest').' - '.$from->format('d M').' to '.$to->format('d M'), '/admin/reservations/'.$res->id, 'front_desk');
 
+            if ($res->status === 'confirmed') {
+                Messenger::send('booking_confirmation', $res);
+            }
+
             return $res;
         });
     }
@@ -113,6 +117,7 @@ class BookingService
         $res->update(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_reason' => $reason]);
         Activity::log('reservation.cancelled', $res, $res->reference.' cancelled: '.$reason);
         Activity::notify('Cancelled '.$res->reference, $reason, '/admin/reservations/'.$res->id, 'front_desk');
+        Messenger::send('cancellation', $res);
 
         return $res;
     }

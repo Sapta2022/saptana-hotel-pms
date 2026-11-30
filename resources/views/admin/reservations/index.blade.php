@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', 'Reservations')
 @section('content')
-<div class="topbar"><h1>Reservations</h1><div><a class="btn ghost" href="{{ route('admin.reservations.create', ['walkin' => 1]) }}">Walk-in</a> <a class="btn" href="{{ route('admin.reservations.create') }}">+ New booking</a></div></div>
+<div class="topbar"><h1>Reservations</h1><div><a class="btn ghost" href="{{ route('admin.export.reservations', request()->only('date')) }}">Export CSV</a> <a class="btn ghost" href="{{ route('admin.reservations.create', ['walkin' => 1]) }}">Walk-in</a> <a class="btn" href="{{ route('admin.reservations.create') }}">+ New booking</a></div></div>
 <form class="toolbar" method="get">
     <div class="field"><label>Search</label><input name="q" value="{{ request('q') }}" placeholder="Reference, name, phone"></div>
     <div class="field"><label>Status</label><select name="status"><option value="">All</option>@foreach (['pending','confirmed','checked_in','checked_out','cancelled','no_show'] as $s)<option value="{{ $s }}" @selected(request('status')===$s)>{{ ucfirst(str_replace('_',' ',$s)) }}</option>@endforeach</select></div>

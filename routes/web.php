@@ -18,6 +18,14 @@ Route::post('/book', [PublicController::class, 'store'])->name('book.store');
 Route::get('/booking/{reference}', [PublicController::class, 'confirmed'])->name('confirmed');
 Route::get('/my-booking', [PublicController::class, 'manage'])->name('manage');
 Route::post('/my-booking/{reference}/cancel', [PublicController::class, 'cancel'])->name('cancel');
+// Online payment, Razorpay webhook and the guest's signed invoice link
+Route::get('/pay/{reference}', [\App\Http\Controllers\PaymentController::class, 'show'])->name('pay.show');
+Route::post('/pay/{reference}/start', [\App\Http\Controllers\PaymentController::class, 'start'])->name('pay.start');
+Route::post('/pay/{reference}/verify', [\App\Http\Controllers\PaymentController::class, 'verify'])->name('pay.verify');
+Route::post('/pay/{reference}/demo', [\App\Http\Controllers\PaymentController::class, 'demo'])->name('pay.demo');
+Route::post('/pay/{reference}/hotel', [\App\Http\Controllers\PaymentController::class, 'payAtHotel'])->name('pay.hotel');
+Route::post('/webhooks/razorpay', [\App\Http\Controllers\PaymentController::class, 'webhook'])->name('webhooks.razorpay');
+Route::get('/invoice/{invoice}/view', [Admin\BillingController::class, 'publicInvoice'])->middleware('signed')->name('invoice.public');
 Route::get('/manifest.webmanifest', [StaffAppController::class, 'manifest'])->name('manifest');
 
 /* ---------- Sign in ---------- */

@@ -31,7 +31,7 @@
             <div class="field"><label>Payment</label>
                 <select name="payment_mode">
                     <option value="pay_at_hotel">Pay at the hotel</option>
-                    @if (config('services.razorpay.key') || app()->environment('local'))
+                    @if (\App\Services\PaymentGateway::available())
                         <option value="advance_online">Pay {{ $currentHotel->advance_percent }}% advance online</option>
                         <option value="online">Pay full amount online</option>
                     @endif
