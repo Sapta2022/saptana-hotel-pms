@@ -88,13 +88,14 @@ class FrontDeskController extends Controller
 
     public function checkOut(Request $request, Reservation $reservation)
     {
-        $d = $request->validate(['override' => 'nullable|boolean', 'override_reason' => 'nullable|string|max:250', 'shorten' => 'nullable|boolean', 'issue_invoice' => 'nullable|boolean']);
+        $d = $request->validate(['override' => 'nullable|boolean', 'override_reason' => 'nullable|string|max:250', 'shorten' => 'nullable|boolean', 'issue_invoice' => 'nullable|boolean', 'charge_to_company' => 'nullable|boolean']);
         if (! empty($d['override']) && ! auth()->user()->hasRole('manager')) {
             return back()->with('err', 'Only a manager can check out a guest with a balance.');
         }
         try {
             FrontDesk::checkOut($reservation, ['override' => $request->boolean('override'), 'override_reason' => $d['override_reason'] ?? null,
-                'shorten' => $request->boolean('shorten'), 'issue_invoice' => $request->boolean('issue_invoice', true)]);
+                'shorten' => $request->boolean('shorten'), 'issue_invoice' => $request->boolean('issue_invoice', true),
+                'charge_to_company' => $request->boolean('charge_to_company')]);
         } catch (RuntimeException $e) {
             return back()->with('err', $e->getMessage());
         }

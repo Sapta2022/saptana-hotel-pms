@@ -193,8 +193,9 @@ class Phase3Test extends TestCase
 
         $r2 = Reservation::where('status', 'checked_in')->first();
         $r2->update(['company_id' => \App\Models\Company::first()->id]);
-        FrontDesk::checkOut($r2);
+        FrontDesk::checkOut($r2, ['charge_to_company' => true]);
         $this->assertSame('checked_out', $r2->fresh()->status);
+        $this->assertDatabaseHas('payments', ['reservation_id' => $r2->id, 'type' => 'credit', 'company_id' => $r2->company_id]);
     }
 
     public function test_walkin_goes_straight_to_check_in_and_pages_open(): void

@@ -16,6 +16,7 @@ class Access
         'roomchart' => ['label' => 'Room chart', 'roles' => ['manager', 'front_desk', 'housekeeping']],
         'guests' => ['label' => 'Guests', 'roles' => ['manager', 'front_desk']],
         'billing' => ['label' => 'Billing', 'roles' => ['manager', 'front_desk', 'accountant']],
+        'audit' => ['label' => 'Night audit', 'roles' => ['manager', 'front_desk', 'accountant']],
         'reports' => ['label' => 'Reports', 'roles' => ['manager', 'accountant']],
         'housekeeping' => ['label' => 'Housekeeping', 'roles' => ['manager', 'front_desk', 'housekeeping']],
         'maintenance' => ['label' => 'Maintenance', 'roles' => ['manager', 'front_desk', 'housekeeping', 'maintenance']],

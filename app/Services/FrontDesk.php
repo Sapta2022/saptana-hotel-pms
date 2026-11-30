@@ -108,7 +108,7 @@ class FrontDesk
     }
 
     /**
-     * @param  array  $d  override (bool), override_reason, shorten (bool), issue_invoice (bool)
+     * @param  array  $d  override (bool), override_reason, shorten (bool), issue_invoice (bool), charge_to_company (bool)
      */
     public static function checkOut(Reservation $res, array $d = []): Reservation
     {
@@ -120,32 +120,50 @@ class FrontDesk
         }
 
         $balance = $res->balance();
-        $onCredit = (bool) $res->company_id;
-        if ($balance > 0.009 && ! $onCredit) {
+        $credit = null;
+        if ($balance > 0.009 && ! empty($d['charge_to_company'])) {
+            if (! $res->company_id) {
+                throw new RuntimeException('This booking has no company account to charge.');
+            }
+            $company = $res->company;
+            $room = \App\Support\CompanyLedger::available($company);
+            if ($room !== null && $balance > $room && empty($d['override'])) {
+                throw new RuntimeException($company->name.' has only '.Money::inr(max(0, $room)).' of credit left. A manager can override.');
+            }
+            $credit = $company;
+        } elseif ($balance > 0.009) {
             if (empty($d['override'])) {
-                throw new RuntimeException('Balance of '.Money::inr($balance).' is still due. Take payment, or a manager can check out with a reason.');
+                throw new RuntimeException('Balance of '.Money::inr($balance).' is still due. Take payment, charge it to a company account, or ask a manager to check out with a reason.');
             }
             if (blank($d['override_reason'] ?? null)) {
                 throw new RuntimeException('Give a reason for checking out with a balance.');
             }
         }
 
-        return DB::transaction(function () use ($res, $d, $balance, $onCredit) {
+        return DB::transaction(function () use ($res, $d, $balance, $credit) {
+            if ($credit) {
+                $p = \App\Models\Payment::create([
+                    'reservation_id' => $res->id, 'company_id' => $credit->id, 'type' => 'credit', 'method' => 'company_credit', 'status' => 'paid',
+                    'amount' => $balance, 'paid_at' => now(), 'user_id' => auth()->id(), 'note' => 'Charged to company account',
+                ]);
+                Activity::log('company.charged', $p, Money::inr($balance).' charged to '.$credit->name.' for '.$res->reference);
+                $balance = 0;
+            }
             $res->update(['status' => 'checked_out', 'checked_out_at' => now()]);
             $res->room?->update(['status' => 'dirty']);
             $res->guest?->increment('stays_count');
 
             if ($balance > 0.009) {
-                $note = $onCredit ? 'Balance '.Money::inr($balance).' billed to company account' : 'Checked out with balance '.Money::inr($balance).': '.($d['override_reason'] ?? '');
+                $note = 'Checked out with balance '.Money::inr($balance).': '.($d['override_reason'] ?? '');
                 $res->update(['notes' => trim($res->notes."\n".$note)]);
                 Activity::log('guest.checkout_with_balance', $res, $note);
             }
             Activity::log('guest.checked_out', $res, ($res->guest?->name ?? 'Guest').' checked out of room '.($res->room?->number ?? '-'));
 
             $invoice = null;
-            if (($d['issue_invoice'] ?? true) && ! $res->invoices()->where('status', 'issued')->exists()) {
+            if ($d['issue_invoice'] ?? true) {
                 try {
-                    $invoice = InvoiceService::issue($res);
+                    $invoice = collect(FolioService::issueAll($res))->first();
                 } catch (RuntimeException) {
                     // nothing to bill or already billed: not a reason to stop the checkout
                 }

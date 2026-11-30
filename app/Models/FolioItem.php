@@ -28,4 +28,9 @@ class FolioItem extends Model
     {
         return $this->belongsTo(Reservation::class);
     }
+
+    public function invoice(): BelongsTo
+    {
+        return $this->belongsTo(Invoice::class);
+    }
 }

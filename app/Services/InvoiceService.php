@@ -73,18 +73,20 @@ class InvoiceService
         if (Invoice::query()->where('reservation_id', $res->id)->where('split_no', $split)->where('status', 'issued')->exists()) {
             throw new RuntimeException('An invoice already exists for this bill. Void it first if it needs to be re-issued.');
         }
-        $lines ??= self::reservationLines($res);
+        $lines ??= FolioService::linesForSplit($res, $split);
         if (! $lines) {
             throw new RuntimeException('There is nothing to bill yet.');
         }
         [$breakup, $taxable, $tax, $grand] = self::totals($lines);
 
-        $co = $res->company;
+        $co = isset($billTo['company_id']) ? \App\Models\Company::query()->find($billTo['company_id']) : $res->company;
         $name = $billTo['name'] ?? $co?->name ?? $res->guest?->name ?? 'Guest';
         $gstin = $billTo['gstin'] ?? $co?->gstin;
         $address = $billTo['address'] ?? $co?->address ?? $res->guest?->address;
 
-        return DB::transaction(function () use ($res, $lines, $split, $breakup, $taxable, $tax, $grand, $name, $gstin, $address) {
+        $companyId = $billTo['company_id'] ?? $res->company_id;
+
+        return DB::transaction(function () use ($res, $lines, $split, $breakup, $taxable, $tax, $grand, $name, $gstin, $address, $companyId) {
             $today = today();
             $fy = Gst::finYear($today);
             $seq = InvoiceSequence::query()->where('fin_year', $fy)->lockForUpdate()->first()
@@ -93,7 +95,7 @@ class InvoiceService
             $number = config('hotel.invoice_prefix', 'INV').'/'.$fy.'/'.str_pad((string) $seq->fresh()->last_number, 5, '0', STR_PAD_LEFT);
 
             $inv = Invoice::create([
-                'number' => $number, 'reservation_id' => $res->id, 'guest_id' => $res->guest_id, 'company_id' => $res->company_id,
+                'number' => $number, 'reservation_id' => $res->id, 'guest_id' => $res->guest_id, 'company_id' => $companyId,
                 'split_no' => $split, 'bill_to_name' => $name, 'bill_to_gstin' => $gstin ?: null, 'bill_to_address' => $address,
                 'issued_on' => $today->toDateString(), 'taxable_total' => $taxable, 'tax_total' => $tax, 'grand_total' => $grand,
                 'lines' => $lines, 'tax_breakup' => $breakup, 'status' => 'issued',

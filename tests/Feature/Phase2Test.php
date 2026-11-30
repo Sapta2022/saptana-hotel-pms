@@ -113,7 +113,7 @@ class Phase2Test extends TestCase
         $fy = \App\Services\Gst::finYear(today());
         $this->assertSame("INV/$fy/00001", $i1->number);
         $this->assertSame("INV/$fy/00002", $i2->number);
-        $this->assertEqualsWithDelta((float) $a->total_amount, (float) $i1->grand_total, 0.05);
+        $this->assertEqualsWithDelta((float) $a->billTotal(), (float) $i1->grand_total, 0.05); // room + add-ons + folio extras
         $this->assertEqualsWithDelta($i1->taxable_total + $i1->tax_total, (float) $i1->grand_total, 0.01);
         $this->assertSame('Acme Ltd', $i2->bill_to_name);
 

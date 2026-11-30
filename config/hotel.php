@@ -20,6 +20,11 @@ return [
     ],
     // 'invoiced' = slab by the rate actually charged; 'declared' = slab by the room type's base rate.
     'gst_slab_basis' => env('HOTEL_GST_BASIS', 'invoiced'),
+    // SAC (service) codes printed on invoices. Confirm these with the hotel's CA before going live.
+    'sac' => ['room' => '9963', 'restaurant' => '996331', 'minibar' => '996331', 'laundry' => '999712', 'spa' => '999722', 'transport' => '9964', 'other' => '9997'],
+    // GST % suggested when a charge is posted to the folio (staff can change it).
+    'folio_gst' => ['restaurant' => 5, 'minibar' => 18, 'laundry' => 18, 'spa' => 18, 'transport' => 5, 'other' => 18],
+    'folio_categories' => ['restaurant' => 'Restaurant', 'minibar' => 'Minibar', 'laundry' => 'Laundry', 'spa' => 'Spa', 'transport' => 'Transport', 'other' => 'Other / damage / late check-out'],
     'gst_food_rate' => 5,
     'gst_service_rate' => 18,
 

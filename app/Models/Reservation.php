@@ -54,15 +54,27 @@ class Reservation extends Model
     /** Money received for this booking, net of refunds. */
     public function paid(): float
     {
-        $in = (float) $this->payments()->where('status', 'paid')->whereIn('type', ['payment', 'advance'])->sum('amount');
+        $in = (float) $this->payments()->where('status', 'paid')->whereIn('type', ['payment', 'advance', 'credit'])->sum('amount');
         $out = (float) $this->payments()->where('status', 'paid')->where('type', 'refund')->sum('amount');
 
         return round($in - $out, 2);
     }
 
+    /** Charges posted to the folio after booking (restaurant, minibar, laundry...), tax included, voids excluded. */
+    public function extrasTotal(): float
+    {
+        return round((float) $this->folioItems()->where('voided', false)->sum('total'), 2);
+    }
+
+    /** Everything the guest owes: the booked room and add-ons plus folio charges. */
+    public function billTotal(): float
+    {
+        return round((float) $this->total_amount + $this->extrasTotal(), 2);
+    }
+
     public function balance(): float
     {
-        return round((float) $this->total_amount - $this->paid(), 2);
+        return round($this->billTotal() - $this->paid(), 2);
     }
 
     public function isOpen(): bool

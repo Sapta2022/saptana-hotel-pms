@@ -15,6 +15,9 @@
     <div class="field"><label>Ref</label><input name="reference" style="width:110px" placeholder="UPI ref / slip"></div>
     <button class="btn sm" type="submit">Record</button>
 </form>
+@if (in_array($r->status, ['checked_in','checked_out']))
+    <p><a class="btn sm ghost" href="{{ route('admin.folio.show', $r) }}">Folio &amp; split bills</a></p>
+@endif
 @if ($inv)
     <p><a class="btn sm" href="{{ route('admin.invoices.show', $inv) }}">View invoice {{ $inv->number }}</a></p>
 @elseif (! in_array($r->status, ['cancelled','no_show']))
