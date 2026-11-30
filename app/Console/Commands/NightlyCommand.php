@@ -49,6 +49,10 @@ class NightlyCommand extends Command
             }
             $this->line("  form C due soon: $due");
 
+            // 4. Housekeeping: stay-over cleaning and any dirty room without a task, ready for the morning shift
+            $planned = \App\Services\HousekeepingService::planDay();
+            $this->line("  housekeeping tasks planned: $planned");
+
             foreach (config('hotel.nightly_hooks', []) as $hook) {
                 app($hook)->run($hotel);
             }

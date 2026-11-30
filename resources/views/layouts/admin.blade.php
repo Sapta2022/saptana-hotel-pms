@@ -15,7 +15,7 @@
     $nav = [
         'Daily' => [['dashboard','admin.dashboard','Dashboard'],['reservations','admin.reservations.index','Reservations'],['roomchart','admin.chart','Room chart'],['reservations','admin.formc.index','Form C (foreign guests)'],['guests','admin.guests.index','Guests']],
         'Money' => [['billing','admin.billing.index','Billing & folios'],['billing','admin.cash.index','Cash shifts'],['billing','admin.company-accounts.index','Company accounts'],['audit','admin.audit.index','Night audit'],['reports','admin.reports.index','Reports']],
-        'Operations' => [['housekeeping','admin.housekeeping.index','Housekeeping'],['maintenance','admin.maintenance.index','Maintenance'],['pos','admin.pos.index','Restaurant & services'],['messages','admin.messages.index','Messages']],
+        'Operations' => [['housekeeping','admin.housekeeping.index','Housekeeping'],['maintenance','admin.maintenance.index','Maintenance'],['housekeeping','admin.lostfound.index','Lost & found'],['pos','admin.pos.index','Restaurant & services'],['messages','admin.messages.index','Messages']],
         'Revenue' => [['rates','admin.rates.index','Rates & plans'],['distribution','admin.channels.index','OTA & channels']],
         'People' => [['hr','admin.hr.index','Staff & HR']],
         'Setup' => [['setup','admin.setup.index','Hotel setup'],['chain','admin.chain.index','Chain & SaaS']],

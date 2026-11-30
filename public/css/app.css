@@ -89,3 +89,13 @@ footer.site{margin-top:50px;background:#1d2433;color:#cbd2e1;padding:26px 0;font
 .toast{position:fixed;right:16px;bottom:16px;background:#14202b;color:#fff;padding:10px 16px;border-radius:8px;display:none;z-index:9}
 .print-only{display:none}
 @media print{.side,.topbar,.no-print,.site-head,footer.site{display:none!important}.app{display:block}.main{padding:0}.print-only{display:block}body{background:#fff}}
+
+/* Phase 5: housekeeping board */
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.rtile{border:1px solid var(--line);border-left-width:5px;border-radius:8px;background:#fff;padding:7px 9px;font-size:.85rem}
+.rtile b{font-size:1rem}
+.rtile.s-dirty{border-left-color:#c0392b}.rtile.s-clean{border-left-color:#d49a00}.rtile.s-inspected{border-left-color:#1b8a5a}.rtile.s-out_of_order{border-left-color:#6b7280;background:#f1f2f4}
+.rtile select{width:100%;margin-top:4px;font-size:.78rem;padding:2px}
+.ck{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #eef0f4}
+.ck form{margin:0}.ck button{background:none;border:0;font-size:1.2rem;cursor:pointer;padding:0 4px}
+.pri-high,.pri-urgent{color:#c0392b;font-weight:600}

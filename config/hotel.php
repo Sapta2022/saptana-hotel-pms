@@ -25,6 +25,11 @@ return [
     // GST % suggested when a charge is posted to the folio (staff can change it).
     'folio_gst' => ['restaurant' => 5, 'minibar' => 18, 'laundry' => 18, 'spa' => 18, 'transport' => 5, 'other' => 18],
     'folio_categories' => ['restaurant' => 'Restaurant', 'minibar' => 'Minibar', 'laundry' => 'Laundry', 'spa' => 'Spa', 'transport' => 'Transport', 'other' => 'Other / damage / late check-out'],
+    // Housekeeping
+    'require_inspection' => true,        // a cleaned room becomes "clean"; a supervisor inspects it to make it "inspected"
+    'housekeeping_auto_assign' => true,  // give new tasks to the housekeeper with the fewest open tasks
+    'housekeeping_due_hour' => 14,       // stay-over cleaning is due by this hour
+    'default_checklist' => ['Strip and change bed linen', 'Clean and disinfect bathroom', 'Dust and wipe surfaces', 'Vacuum or mop floor', 'Empty bins', 'Restock towels and toiletries', 'Check minibar and amenities', 'Check lights, AC and TV work'],
     'gst_food_rate' => 5,
     'gst_service_rate' => 18,
 
