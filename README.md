@@ -13,3 +13,5 @@ Built in phases. See `docs/PHASES.md` for what each phase contains and what need
 4. `php artisan serve`, then open http://localhost:8000 (site) and /admin (back office)
 
 Demo login (after seeding): `owner@example.com` / `password`
+
+Deploying to Hostinger and known limits: `docs/DEPLOY.md`.

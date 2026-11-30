@@ -64,6 +64,9 @@ class ResourceController extends Controller
     public function store(Request $r, string $resource)
     {
         $def = $this->def($resource);
+        if ($resource === 'rooms' && ($limit = \App\Services\Subscriptions::roomLimitMessage())) {
+            return back()->withInput()->with('err', $limit);
+        }
         $data = $this->collect($r, $def, null);
         if (isset($def['defaults'])) {
             $data += ($def['defaults'])();

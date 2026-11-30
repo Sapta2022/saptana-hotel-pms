@@ -75,6 +75,19 @@ class PhaseResources
                     ['active', 'checkbox', 'Active', 'default' => true],
                 ],
             ],
+            'subscription-plans' => [
+                'label' => 'Subscription plans', 'single' => 'plan', 'model' => \App\Models\SubscriptionPlan::class, 'module' => 'chain', 'order' => 'monthly_price',
+                'columns' => ['name' => 'Plan', 'code' => 'Code', 'monthly_price' => 'Per month (before GST)', 'max_rooms' => 'Room limit', 'active' => 'Active'],
+                'search' => ['name', 'code'],
+                'fields' => [
+                    ['name', 'text', 'Plan name', 'required' => true],
+                    ['code', 'text', 'Short code', 'required' => true, 'upper' => true],
+                    ['monthly_price', 'number', 'Price per month (before GST)', 'required' => true],
+                    ['max_rooms', 'number', 'Room limit', 'help' => 'Leave blank for no limit.'],
+                    ['modules', 'tags', 'Modules included', 'help' => 'Comma separated keys. Leave blank to include everything. Keys: '.implode(', ', \App\Services\Subscriptions::OPTIONAL).'. Bookings, room chart, guests, billing and setup are always on.'],
+                    ['active', 'checkbox', 'Offer this plan', 'default' => true],
+                ],
+            ],
             'message-templates' => [
                 'label' => 'Message templates', 'single' => 'template', 'model' => \App\Models\MessageTemplate::class, 'module' => 'messages', 'order' => 'key',
                 'columns' => ['key' => 'Template', 'channel' => 'Channel', 'subject' => 'Subject', 'active' => 'On'],

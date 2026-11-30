@@ -10,7 +10,9 @@
 | 6 | Restaurant and room-service orders (KOT, kitchen screen, sold-out toggles, charge to room or pay at table, printable bill), minibar/laundry/spa/transport room charges, menu and price lists | Done, tested |
 | 7 | Roster, leave, attendance with location check, payroll CSV | Done, tested |
 | 8 | Rate plans (member, corporate, non-refundable, meals), packages, rate calendar, group blocks (hold, pickup, release, convert), iCal import and export, channel-manager link (demo mode, custom HTTP, booking webhook, sync log) | Done, tested |
-| 9 | Multi-hotel, subscriptions (stub), Tally export, onboarding, isolation tests | |
+| 9 | Chain dashboard, add-hotel setup, subscriptions and plan limits (bookkeeping only), subscription invoices, Tally XML/CSV export, go-live checklist, cross-hotel isolation tests | Done, tested (Tally not tried on live Tally) |
 
 Live keys needed only for: WhatsApp, a real channel manager, Razorpay live, phone push.
 Those are built as demo/log modes with the admin screens in place.
+
+Deploy steps and the full list of limits: `docs/DEPLOY.md`.

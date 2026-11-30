@@ -17,10 +17,11 @@ class SetCurrentHotel
             // Staff area: the signed-in user decides the hotel.
             $user = $request->user();
             if ($user) {
-                $ids = $user->accessibleHotelIds();
                 $chosen = (int) $request->session()->get('hotel_id');
-                if ($user->isOwner() && ! $ids) {
-                    $ids = Hotel::query()->pluck('id')->all();
+                // The owner may open every hotel; everyone else only the hotels they are attached to.
+                $ids = $user->isOwner() ? Hotel::query()->orderBy('id')->pluck('id')->all() : $user->accessibleHotelIds();
+                if ($user->isOwner() && $user->hotel_id) {
+                    $ids = array_values(array_unique(array_merge([$user->hotel_id], $ids))); // own hotel first
                 }
                 $id = ($chosen && in_array($chosen, $ids, true)) ? $chosen : ($ids[0] ?? null);
                 Tenant::set($id);

@@ -45,7 +45,7 @@ Route::middleware('auth')->prefix('staff')->group(function () {
 });
 
 /* ---------- Back office ---------- */
-Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'plan'])->prefix('admin')->name('admin.')->group(function () {
     Route::post('/switch-hotel', [AuthController::class, 'switchHotel'])->name('switch');
 
     Route::middleware('role:'.Access::roles('dashboard'))->get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');

@@ -8,6 +8,13 @@ return [
     // Unpaid online bookings release their rooms after this many hours.
     'pending_hold_hours' => 24,
 
+    // Who issues the subscription invoices (Phase 9). Fill in your legal details before sending any invoice.
+    'seller' => [
+        'name' => env('SELLER_NAME', 'Saptana'),
+        'address' => env('SELLER_ADDRESS', ''),
+        'gstin' => env('SELLER_GSTIN', ''),
+    ],
+
     'default_slug' => env('HOTEL_DEFAULT_SLUG', 'grand-saptana'),
 
     // GST on rooms: rate depends on the rate charged per night (effective 22 Sep 2025).
@@ -20,6 +27,9 @@ return [
     ],
     // 'invoiced' = slab by the rate actually charged; 'declared' = slab by the room type's base rate.
     'gst_slab_basis' => env('HOTEL_GST_BASIS', 'invoiced'),
+    // GST charged on your own subscription invoices to hotels. Confirm with your CA.
+    'saas_gst' => 18,
+
     // SAC (service) codes printed on invoices. Confirm these with the hotel's CA before going live.
     'sac' => ['room' => '9963', 'restaurant' => '996331', 'minibar' => '996331', 'laundry' => '999712', 'spa' => '999722', 'transport' => '9964', 'other' => '9997'],
     // GST % suggested when a charge is posted to the folio (staff can change it).

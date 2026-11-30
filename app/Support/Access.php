@@ -37,7 +37,8 @@ class Access
             return false;
         }
 
-        return $user->hasRole(...(self::MODULES[$module]['roles'] ?? []));
+        return $user->hasRole(...(self::MODULES[$module]['roles'] ?? []))
+            && \App\Services\Subscriptions::moduleEnabled(Tenant::id(), $module);
     }
 
     /** Role list for route middleware: role:manager,front_desk */

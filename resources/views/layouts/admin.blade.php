@@ -14,11 +14,11 @@
     $u = auth()->user();
     $nav = [
         'Daily' => [['dashboard','admin.dashboard','Dashboard'],['reservations','admin.reservations.index','Reservations'],['roomchart','admin.chart','Room chart'],['reservations','admin.formc.index','Form C (foreign guests)'],['guests','admin.guests.index','Guests']],
-        'Money' => [['billing','admin.billing.index','Billing & folios'],['billing','admin.cash.index','Cash shifts'],['billing','admin.company-accounts.index','Company accounts'],['audit','admin.audit.index','Night audit'],['reports','admin.reports.index','Reports']],
+        'Money' => [['billing','admin.billing.index','Billing & folios'],['billing','admin.cash.index','Cash shifts'],['billing','admin.company-accounts.index','Company accounts'],['audit','admin.audit.index','Night audit'],['reports','admin.reports.index','Reports'],['reports','admin.tally.index','Tally export']],
         'Operations' => [['housekeeping','admin.housekeeping.index','Housekeeping'],['maintenance','admin.maintenance.index','Maintenance'],['housekeeping','admin.lostfound.index','Lost & found'],['pos','admin.pos.index','Restaurant orders'],['pos','admin.pos.kitchen','Kitchen screen'],['services','admin.services.index','Room charges'],['messages','admin.messages.index','Messages']],
         'Revenue' => [['rates','admin.rates.index','Rates & plans'],['distribution','admin.channels.index','OTA & channels']],
         'People' => [['hr','admin.hr.index','Staff & HR'],['hr','admin.hr.roster','Roster'],['hr','admin.hr.attendance','Attendance'],['hr','admin.hr.leave','Leave'],['payroll','admin.payroll.index','Payroll']],
-        'Setup' => [['setup','admin.setup.index','Hotel setup'],['chain','admin.chain.index','Chain & SaaS']],
+        'Setup' => [['setup','admin.setup.index','Hotel setup'],['setup','admin.checklist.index','Go-live checklist'],['chain','admin.chain.index','Chain & SaaS']],
     ];
 @endphp
 <div class="app">
@@ -52,6 +52,7 @@
             </form>
         @endif
     </div>
+    @if (($planNotice = \App\Services\Subscriptions::notice()) && $u->hasRole('manager'))<div class="flash err">{{ $planNotice }}</div>@endif
     @if (session('ok'))<div class="flash">{{ session('ok') }}</div>@endif
     @if (session('err'))<div class="flash err">{{ session('err') }}</div>@endif
     @if ($errors->any())<div class="flash err">@foreach ($errors->all() as $e){{ $e }}<br>@endforeach</div>@endif

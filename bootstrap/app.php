@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: SetCurrentHotel::class);
         $middleware->alias([
             'role' => RoleMiddleware::class,
+            'plan' => \App\Http\Middleware\EnforcePlan::class,
         ]);
         $middleware->validateCsrfTokens(except: [
             'webhooks/*',
