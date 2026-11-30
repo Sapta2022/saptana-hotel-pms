@@ -1,0 +1,16 @@
+# Build phases and status
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Public booking site, back office, reservations, room chart, staff app (PWA) | Done, tested |
+| 2 | Payments (Razorpay test mode / demo), email + WhatsApp (log stub), GST invoices, CSV export | Next |
+| 3 | Check-in/out, ID capture, Form C sheet, guest database, walk-ins | |
+| 4 | Folio, split bills, credit accounts, cash shifts, night audit, reports | |
+| 5 | Housekeeping board, checklists, maintenance, lost and found | |
+| 6 | Restaurant and room-service POS, KOT, minibar, laundry, spa | |
+| 7 | Roster, leave, attendance with location check, payroll CSV | |
+| 8 | iCal sync, rate plans, packages, group blocks, channel adapter (stub) | |
+| 9 | Multi-hotel, subscriptions (stub), Tally export, onboarding, isolation tests | |
+
+Live keys needed only for: WhatsApp, a real channel manager, Razorpay live, phone push.
+Those are built as demo/log modes with the admin screens in place.

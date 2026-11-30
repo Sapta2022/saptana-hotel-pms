@@ -15,7 +15,7 @@ class AttendanceRecord extends Model
     protected function casts(): array
     {
         return [
-            'work_date' => 'date',
+            'work_date' => 'date:Y-m-d',
             'clock_in' => 'datetime',
             'clock_out' => 'datetime',
             'in_on_site' => 'boolean',

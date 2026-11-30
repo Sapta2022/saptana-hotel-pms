@@ -15,7 +15,7 @@ class FolioItem extends Model
     protected function casts(): array
     {
         return [
-            'posted_on' => 'date',
+            'posted_on' => 'date:Y-m-d',
             'voided' => 'boolean',
             'amount' => 'decimal:2',
             'tax_amount' => 'decimal:2',

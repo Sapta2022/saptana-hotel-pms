@@ -1,0 +1,128 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Coupon;
+use App\Models\Guest;
+use App\Models\Reservation;
+use App\Models\RoomType;
+use App\Support\Activity;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+class BookingService
+{
+    /**
+     * Create a reservation after checking the room type is still free.
+     *
+     * @param  array  $d  room_type_id, check_in, check_out, adults, children, name, phone, email, addons[id=>qty],
+     *                    coupon, payment_mode, special_requests, source, status, room_id, company_id, rate_plan_id, notes
+     */
+    public static function create(array $d): Reservation
+    {
+        $type = RoomType::query()->findOrFail($d['room_type_id']);
+        $from = Carbon::parse($d['check_in']);
+        $to = Carbon::parse($d['check_out']);
+        if ($to->lte($from)) {
+            throw new RuntimeException('Check-out must be after check-in.');
+        }
+
+        return DB::transaction(function () use ($d, $type, $from, $to) {
+            if (Availability::countFor($type, $from, $to) < 1) {
+                throw new RuntimeException('Sorry, this room type has just sold out for those dates.');
+            }
+
+            $plan = ! empty($d['rate_plan_id']) ? \App\Models\RatePlan::query()->find($d['rate_plan_id']) : null;
+            $q = Pricing::quote($type, $from, $to, (int) ($d['adults'] ?? 1), (int) ($d['children'] ?? 0), $d['addons'] ?? [], $d['coupon'] ?? null, $plan);
+
+            $guest = null;
+            if (! empty($d['guest_id'])) {
+                $guest = Guest::query()->find($d['guest_id']);
+            }
+            if (! $guest && ! empty($d['name'])) {
+                $guest = Guest::query()
+                    ->when(! empty($d['phone']), fn ($x) => $x->where('phone', $d['phone']))
+                    ->when(empty($d['phone']) && ! empty($d['email']), fn ($x) => $x->where('email', $d['email']))
+                    ->when(empty($d['phone']) && empty($d['email']), fn ($x) => $x->whereRaw('1=0'))
+                    ->first()
+                    ?? Guest::create([
+                        'name' => $d['name'], 'phone' => $d['phone'] ?? null, 'email' => $d['email'] ?? null,
+                        'nationality' => $d['nationality'] ?? 'Indian', 'is_foreign' => (bool) ($d['is_foreign'] ?? false),
+                    ]);
+            }
+
+            $hotel = \App\Support\Tenant::hotel();
+            $mode = $d['payment_mode'] ?? 'pay_at_hotel';
+            $total = $q['grand_total'];
+            $advance = in_array($mode, ['advance_online'], true) ? round($total * ($hotel->advance_percent ?? 25) / 100, 2) : ($mode === 'online' ? $total : 0);
+
+            $res = Reservation::create([
+                'reference' => self::reference(),
+                'guest_id' => $guest?->id,
+                'room_type_id' => $type->id,
+                'room_id' => $d['room_id'] ?? null,
+                'company_id' => $d['company_id'] ?? null,
+                'rate_plan_id' => $plan?->id,
+                'group_block_id' => $d['group_block_id'] ?? null,
+                'check_in' => $from->toDateString(),
+                'check_out' => $to->toDateString(),
+                'adults' => (int) ($d['adults'] ?? 1),
+                'children' => (int) ($d['children'] ?? 0),
+                'status' => $d['status'] ?? ($mode === 'pay_at_hotel' ? 'confirmed' : 'pending'),
+                'source' => $d['source'] ?? 'direct',
+                'ota_name' => $d['ota_name'] ?? null,
+                'ota_reference' => $d['ota_reference'] ?? null,
+                'room_total' => $q['room_total'],
+                'addons_total' => $q['addons_total'],
+                'discount' => $q['discount'],
+                'coupon_code' => $q['coupon']?->code,
+                'total_amount' => $total,
+                'advance_required' => $advance,
+                'payment_mode' => $mode,
+                'meal_plan' => $d['meal_plan'] ?? null,
+                'special_requests' => $d['special_requests'] ?? null,
+                'notes' => $d['notes'] ?? null,
+                'nightly_rates' => $q['nightly'],
+                'created_by' => auth()->id(),
+            ]);
+
+            foreach ($q['addons'] as $a) {
+                $res->addons()->create([
+                    'addon_id' => $a['addon_id'], 'name' => $a['name'], 'quantity' => $a['quantity'],
+                    'unit_price' => $a['unit_price'], 'total' => $a['total'], 'gst_rate' => $a['gst_rate'],
+                ]);
+            }
+            if ($q['coupon']) {
+                Coupon::query()->whereKey($q['coupon']->id)->increment('used');
+            }
+
+            Activity::log('reservation.created', $res, $res->reference.' created ('.$res->source.')');
+            Activity::notify('New booking '.$res->reference, ($guest?->name ?? 'Guest').' - '.$from->format('d M').' to '.$to->format('d M'), '/admin/reservations/'.$res->id, 'front_desk');
+
+            return $res;
+        });
+    }
+
+    public static function cancel(Reservation $res, string $reason = 'Cancelled'): Reservation
+    {
+        if (in_array($res->status, ['checked_in', 'checked_out', 'cancelled'], true)) {
+            throw new RuntimeException('This booking cannot be cancelled now.');
+        }
+        $res->update(['status' => 'cancelled', 'cancelled_at' => now(), 'cancel_reason' => $reason]);
+        Activity::log('reservation.cancelled', $res, $res->reference.' cancelled: '.$reason);
+        Activity::notify('Cancelled '.$res->reference, $reason, '/admin/reservations/'.$res->id, 'front_desk');
+
+        return $res;
+    }
+
+    public static function reference(): string
+    {
+        do {
+            $ref = 'BK'.strtoupper(Str::random(6));
+        } while (Reservation::withoutGlobalScopes()->where('reference', $ref)->exists());
+
+        return $ref;
+    }
+}

@@ -12,8 +12,8 @@ class HotelSubscription extends Model
     protected function casts(): array
     {
         return [
-            'starts_on' => 'date',
-            'renews_on' => 'date',
+            'starts_on' => 'date:Y-m-d',
+            'renews_on' => 'date:Y-m-d',
             'extra_modules' => 'array',
         ];
     }

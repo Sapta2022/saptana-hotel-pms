@@ -14,7 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Must run before route-model binding so a record from another hotel can never be found.
         $middleware->web(append: [SetCurrentHotel::class]);
+        $middleware->prependToPriorityList(before: \Illuminate\Routing\Middleware\SubstituteBindings::class, prepend: SetCurrentHotel::class);
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);

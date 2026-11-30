@@ -15,7 +15,7 @@ class Invoice extends Model
     protected function casts(): array
     {
         return [
-            'issued_on' => 'date',
+            'issued_on' => 'date:Y-m-d',
             'lines' => 'array',
             'tax_breakup' => 'array',
             'grand_total' => 'decimal:2',

@@ -14,7 +14,7 @@ class Offer extends Model
     protected function casts(): array
     {
         return [
-            'valid_to' => 'date',
+            'valid_to' => 'date:Y-m-d',
             'active' => 'boolean',
         ];
     }

@@ -15,8 +15,8 @@ class LostFoundItem extends Model
     protected function casts(): array
     {
         return [
-            'found_on' => 'date',
-            'returned_on' => 'date',
+            'found_on' => 'date:Y-m-d',
+            'returned_on' => 'date:Y-m-d',
         ];
     }
 

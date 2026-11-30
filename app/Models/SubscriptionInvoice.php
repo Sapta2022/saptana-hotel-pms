@@ -12,9 +12,9 @@ class SubscriptionInvoice extends Model
     protected function casts(): array
     {
         return [
-            'period_from' => 'date',
-            'period_to' => 'date',
-            'paid_on' => 'date',
+            'period_from' => 'date:Y-m-d',
+            'period_to' => 'date:Y-m-d',
+            'paid_on' => 'date:Y-m-d',
         ];
     }
 

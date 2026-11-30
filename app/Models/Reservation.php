@@ -16,8 +16,8 @@ class Reservation extends Model
     protected function casts(): array
     {
         return [
-            'check_in' => 'date',
-            'check_out' => 'date',
+            'check_in' => 'date:Y-m-d',
+            'check_out' => 'date:Y-m-d',
             'nightly_rates' => 'array',
             'checked_in_at' => 'datetime',
             'checked_out_at' => 'datetime',
@@ -28,6 +28,16 @@ class Reservation extends Model
             'discount' => 'decimal:2',
             'advance_required' => 'decimal:2',
         ];
+    }
+
+    public function nights(): int
+    {
+        return max(1, (int) abs($this->check_in->diffInDays($this->check_out)));
+    }
+
+    public function isOpen(): bool
+    {
+        return in_array($this->status, ['pending', 'confirmed', 'checked_in'], true);
     }
 
     public function guest(): BelongsTo

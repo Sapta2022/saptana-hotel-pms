@@ -17,7 +17,7 @@ class Guest extends Model
         return [
             'is_foreign' => 'boolean',
             'vip' => 'boolean',
-            'visa_expiry' => 'date',
+            'visa_expiry' => 'date:Y-m-d',
         ];
     }
 
