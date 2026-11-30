@@ -56,6 +56,7 @@ class PublicController extends Controller
     {
         return view('public.offers', [
             'offers' => Offer::query()->where('active', true)->where(fn ($q) => $q->whereNull('valid_to')->orWhere('valid_to', '>=', today()))->get(),
+            'packages' => \App\Models\Package::query()->with('roomType')->where('active', true)->orderBy('name')->get(),
         ]);
     }
 
@@ -70,12 +71,19 @@ class PublicController extends Controller
         [$from, $to] = $this->dates($r);
         $from ??= today()->addDay();
         $to ??= $from->copy()->addDay();
+        $package = $r->filled('package') ? \App\Models\Package::query()->where('active', true)->find($r->input('package')) : null;
+        if ($package && ! $r->filled('check_out')) {
+            $to = $from->copy()->addDays($package->nights);
+        }
 
         return view('public.book', [
             'type' => $type, 'from' => $from, 'to' => $to,
             'adults' => max(1, (int) $r->input('adults', 2)), 'children' => max(0, (int) $r->input('children', 0)),
             'addons' => Addon::query()->where('active', true)->get(),
             'left' => Availability::countFor($type, $from, $to),
+            'plans' => \App\Models\RatePlan::query()->where('active', true)->where('public', true)->whereNull('company_id')->orderBy('name')->get(),
+            'packages' => \App\Models\Package::query()->where('active', true)->where(fn ($q) => $q->whereNull('room_type_id')->orWhere('room_type_id', $type->id))->orderBy('name')->get(),
+            'package' => $package,
         ]);
     }
 
@@ -86,14 +94,45 @@ class PublicController extends Controller
         [$from, $to] = $this->dates($r);
         abort_unless($from, 422);
         $addons = collect($r->input('addons', []))->map(fn ($q) => (int) $q)->all();
-        $q = Pricing::quote($type, $from, $to, (int) $r->input('adults', 1), (int) $r->input('children', 0), $addons, $r->input('coupon'));
+        [$plan, $package, $planError] = $this->planAndPackage($r, $type);
+        $q = Pricing::quote($type, $from, $to, (int) $r->input('adults', 1), (int) $r->input('children', 0), $addons, $r->input('coupon'), $plan, $package ? (float) $package->price : null);
+        $nightsN = (int) $from->diffInDays($to);
+        if (! $planError && $plan && $nightsN < $plan->min_nights) {
+            $planError = 'This rate needs at least '.$plan->min_nights.' nights.';
+        }
+        if (! $planError && $package && $nightsN !== (int) $package->nights) {
+            $planError = 'This package is for exactly '.$package->nights.' night(s).';
+        }
 
-        return response()->json([
+        return response()->json(['plan_error' => $planError,
             'nights' => $q['nights'], 'room_total' => $q['room_total'], 'discount' => $q['discount'],
             'addons' => $q['addons'], 'tax_total' => $q['tax_total'], 'grand_total' => $q['grand_total'],
             'coupon_error' => $q['coupon_error'], 'coupon_ok' => (bool) $q['coupon'],
             'left' => Availability::countFor($type, $from, $to),
         ]);
+    }
+
+    /** The rate plan and package picked on a booking form. Guests only see public plans that are not tied to a company. */
+    private function planAndPackage(Request $r, RoomType $type): array
+    {
+        $plan = $package = null;
+        $err = null;
+        if ($r->filled('rate_plan_id')) {
+            $plan = \App\Models\RatePlan::query()->where('active', true)->find($r->input('rate_plan_id'));
+            if (! $plan || (! auth()->check() && (! $plan->public || $plan->company_id))) {
+                $plan = null;
+                $err = 'That rate is not available.';
+            }
+        }
+        if ($r->filled('package_id')) {
+            $package = \App\Models\Package::query()->where('active', true)->find($r->input('package_id'));
+            if (! $package || ($package->room_type_id && $package->room_type_id !== $type->id)) {
+                $package = null;
+                $err = 'That package is not available for this room.';
+            }
+        }
+
+        return [$plan, $package, $err];
     }
 
     public function store(Request $r)
@@ -104,7 +143,15 @@ class PublicController extends Controller
             'name' => 'required|string|max:120', 'phone' => 'required|string|max:30', 'email' => 'nullable|email|max:120',
             'special_requests' => 'nullable|string|max:1000', 'coupon' => 'nullable|string|max:40',
             'addons' => 'nullable|array', 'payment_mode' => 'nullable|in:pay_at_hotel,advance_online,online',
+            'rate_plan_id' => 'nullable|integer', 'package_id' => 'nullable|integer',
         ]);
+        // Website guests may only use public plans that are not tied to a company.
+        if (! empty($d['rate_plan_id'])) {
+            $ok = \App\Models\RatePlan::query()->where('active', true)->where('public', true)->whereNull('company_id')->whereKey($d['rate_plan_id'])->exists();
+            if (! $ok) {
+                return back()->withInput()->with('err', 'That rate is not available.');
+            }
+        }
         $d['addons'] = collect($d['addons'] ?? [])->map(fn ($q) => (int) $q)->filter()->all();
         $d['source'] = 'website';
         // Never leave a guest on a payment page that cannot take money: fall back to pay-at-hotel.
@@ -152,6 +199,10 @@ class PublicController extends Controller
         $digits = preg_replace('/\D/', '', (string) $r->input('phone'));
         abort_unless(strlen($digits) >= 4 && str_ends_with(preg_replace('/\D/', '', (string) $res->guest?->phone), substr($digits, -4)), 403);
 
+        if ($res->ratePlan && ! $res->ratePlan->refundable) {
+            return back()->with('err', 'This booking was made on a non-refundable rate, so it cannot be cancelled online. Please call the hotel on '.($this->hotelPhone()).'.');
+        }
+
         try {
             BookingService::cancel($res, 'Cancelled by guest');
         } catch (RuntimeException $e) {
@@ -159,5 +210,10 @@ class PublicController extends Controller
         }
 
         return redirect()->route('manage')->with('ok', 'Your booking '.$res->reference.' has been cancelled.');
+    }
+
+    private function hotelPhone(): string
+    {
+        return (string) (\App\Support\Tenant::hotel()?->phone ?? 'the front desk');
     }
 }

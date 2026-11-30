@@ -30,12 +30,39 @@ class BookingService
         }
 
         return DB::transaction(function () use ($d, $type, $from, $to) {
-            if (Availability::countFor($type, $from, $to) < 1) {
+            $plan = ! empty($d['rate_plan_id']) ? \App\Models\RatePlan::query()->find($d['rate_plan_id']) : null;
+            if (! empty($d['rate_plan_id'])) {
+                if (! $plan || ! $plan->active) {
+                    throw new RuntimeException('That rate plan is not available.');
+                }
+                if ($plan->company_id && (int) ($d['company_id'] ?? 0) !== (int) $plan->company_id) {
+                    throw new RuntimeException('This rate is only for its corporate account.');
+                }
+                if ($from->diffInDays($to) < $plan->min_nights) {
+                    throw new RuntimeException('This rate needs at least '.$plan->min_nights.' nights.');
+                }
+            }
+
+            $package = null;
+            if (! empty($d['package_id'])) {
+                $package = \App\Models\Package::query()->where('active', true)->find($d['package_id']);
+                if (! $package || ($package->room_type_id && $package->room_type_id !== $type->id)) {
+                    throw new RuntimeException('That package is not available for this room type.');
+                }
+                if ((int) $from->diffInDays($to) !== (int) $package->nights) {
+                    throw new RuntimeException('This package is for exactly '.$package->nights.' night(s).');
+                }
+            }
+
+            $block = ! empty($d['group_block_id']) ? \App\Services\GroupBlockService::checkPickup((int) $d['group_block_id'], $type, $from, $to) : null;
+            // A group rate is applied like a fixed-rate plan that is never saved.
+            $priced = $plan ?? ($block && $block->rate !== null ? new \App\Models\RatePlan(['fixed_rate' => $block->rate, 'percent_change' => 0]) : null);
+
+            if (empty($d['allow_overbook']) && Availability::countFor($type, $from, $to, null, $block?->id) < 1) {
                 throw new RuntimeException('Sorry, this room type has just sold out for those dates.');
             }
 
-            $plan = ! empty($d['rate_plan_id']) ? \App\Models\RatePlan::query()->find($d['rate_plan_id']) : null;
-            $q = Pricing::quote($type, $from, $to, (int) ($d['adults'] ?? 1), (int) ($d['children'] ?? 0), $d['addons'] ?? [], $d['coupon'] ?? null, $plan);
+            $q = Pricing::quote($type, $from, $to, (int) ($d['adults'] ?? 1), (int) ($d['children'] ?? 0), $d['addons'] ?? [], $d['coupon'] ?? null, $priced, $package ? (float) $package->price : null);
 
             $guest = null;
             if (! empty($d['guest_id'])) {
@@ -65,7 +92,8 @@ class BookingService
                 'room_id' => $d['room_id'] ?? null,
                 'company_id' => $d['company_id'] ?? null,
                 'rate_plan_id' => $plan?->id,
-                'group_block_id' => $d['group_block_id'] ?? null,
+                'package_id' => $package?->id,
+                'group_block_id' => $block?->id,
                 'check_in' => $from->toDateString(),
                 'check_out' => $to->toDateString(),
                 'adults' => (int) ($d['adults'] ?? 1),
@@ -81,7 +109,7 @@ class BookingService
                 'total_amount' => $total,
                 'advance_required' => $advance,
                 'payment_mode' => $mode,
-                'meal_plan' => $d['meal_plan'] ?? null,
+                'meal_plan' => $d['meal_plan'] ?? $plan?->meal_plan,
                 'special_requests' => $d['special_requests'] ?? null,
                 'notes' => $d['notes'] ?? null,
                 'nightly_rates' => $q['nightly'],
@@ -104,6 +132,7 @@ class BookingService
             if ($res->status === 'confirmed') {
                 Messenger::send('booking_confirmation', $res);
             }
+            ChannelManager::touch($res);
 
             return $res;
         });
@@ -118,6 +147,7 @@ class BookingService
         Activity::log('reservation.cancelled', $res, $res->reference.' cancelled: '.$reason);
         Activity::notify('Cancelled '.$res->reference, $reason, '/admin/reservations/'.$res->id, 'front_desk');
         Messenger::send('cancellation', $res);
+        ChannelManager::touch($res);
 
         return $res;
     }
@@ -162,11 +192,17 @@ class BookingService
             }
             $room = $keep ? $res->room : null;
         }
-        if (Availability::countFor($type, $from, $to, $res->id) < 1) {
+        if (Availability::countFor($type, $from, $to, $res->id, $res->group_block_id) < 1) {
             throw new RuntimeException('No rooms of that type are free for those dates.');
         }
 
-        $q = Pricing::quote($type, $from, $to, $res->adults, $res->children, [], $res->coupon_code, $res->ratePlan);
+        $package = $res->package_id ? \App\Models\Package::query()->find($res->package_id) : null;
+        if ($package && (int) $from->diffInDays($to) !== (int) $package->nights) {
+            throw new RuntimeException('A package stay is for exactly '.$package->nights.' night(s). Cancel it and make a normal booking to change the length.');
+        }
+        $block = $res->group_block_id ? \App\Models\GroupBlock::query()->find($res->group_block_id) : null;
+        $priced = $res->ratePlan ?? ($block && $block->rate !== null ? new \App\Models\RatePlan(['fixed_rate' => $block->rate, 'percent_change' => 0]) : null);
+        $q = Pricing::quote($type, $from, $to, $res->adults, $res->children, [], $res->coupon_code, $priced, $package ? (float) $package->price : null);
         $addons = $res->addons;
         $extra = (float) $addons->sum('total') + (float) $addons->sum(fn ($a) => $a->total * $a->gst_rate / 100);
         $res->update([
@@ -175,6 +211,7 @@ class BookingService
             'total_amount' => round($q['grand_total'] + $extra, 2),
         ]);
         Activity::log('reservation.rescheduled', $res, $res->reference.' now '.$from->format('d M').' to '.$to->format('d M').($room ? ', room '.$room->number : ''));
+        ChannelManager::touch($res);
 
         return $res->fresh();
     }

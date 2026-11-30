@@ -107,6 +107,11 @@ class Reservation extends Model
         return $this->belongsTo(RatePlan::class);
     }
 
+    public function package(): BelongsTo
+    {
+        return $this->belongsTo(Package::class);
+    }
+
     public function groupBlock(): BelongsTo
     {
         return $this->belongsTo(GroupBlock::class);

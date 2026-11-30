@@ -8,7 +8,8 @@
     <p><b>{{ $r->guest?->name }}</b> <span class="muted">{{ $r->guest?->phone }} {{ $r->guest?->email }}</span><br>
     {{ $r->roomType->name }} @if($r->room)- room <b>{{ $r->room->number }}</b>@endif<br>
     {{ $r->check_in->format('D d M Y') }} &rarr; {{ $r->check_out->format('D d M Y') }} ({{ $r->nights() }} nights) &middot; {{ $r->adults }}A {{ $r->children }}C<br>
-    Source: {{ str_replace('_',' ',$r->source) }} @if($r->ota_name)({{ $r->ota_name }} {{ $r->ota_reference }})@endif @if($r->company)&middot; {{ $r->company->name }}@endif</p>
+    Source: {{ str_replace('_',' ',$r->source) }} @if($r->ota_name)({{ $r->ota_name }} {{ $r->ota_reference }})@endif @if($r->company)&middot; {{ $r->company->name }}@endif
+    @if($r->ratePlan || $r->package || $r->groupBlock || $r->meal_plan)<br>@if($r->ratePlan)Rate: {{ $r->ratePlan->name }}{{ $r->ratePlan->refundable ? '' : ' (non-refundable)' }} @endif @if($r->package)&middot; Package: {{ $r->package->name }} @endif @if($r->groupBlock)&middot; Group: <a href="{{ route('admin.groups.show', $r->groupBlock) }}">{{ $r->groupBlock->name }}</a> @endif @if($r->meal_plan)&middot; Meals: {{ $r->meal_plan }}@endif @endif</p>
     @if ($r->special_requests)<p><b>Requests:</b> {{ $r->special_requests }}</p>@endif
     @stack('stay-actions')
     @include('admin.reservations._actions')

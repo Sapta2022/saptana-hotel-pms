@@ -17,6 +17,8 @@
         <div class="field"><label>Email</label><input type="email" name="email" value="{{ old('email') }}"></div>
         <div class="field"><label>Coupon</label><input name="coupon" value="{{ old('coupon') }}"><div class="small" id="cmsg"></div></div>
         <div class="field"><label>Corporate / agent account</label><select name="company_id"><option value="">-</option>@foreach ($companies as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select></div>
+        <div class="field"><label>Rate plan</label><select name="rate_plan_id"><option value="">Standard rate</option>@foreach ($plans as $p)<option value="{{ $p->id }}">{{ $p->name }}{{ $p->company_id ? ' (corporate)' : '' }}</option>@endforeach</select></div>
+        <div class="field"><label>Package</label><select name="package_id"><option value="">No package</option>@foreach ($packages as $pk)<option value="{{ $pk->id }}">{{ $pk->name }} - {{ $pk->nights }} night(s), &#8377;{{ number_format($pk->price) }}</option>@endforeach</select></div>
         <div class="field"><label>Booking status</label><select name="status"><option value="confirmed">Confirmed</option><option value="pending">Pending (hold)</option></select></div>
         <div class="field"><label>OTA name (if OTA)</label><input name="ota_name" value="{{ old('ota_name') }}"></div>
         <div class="field"><label>OTA reference</label><input name="ota_reference" value="{{ old('ota_reference') }}"></div>
@@ -35,12 +37,13 @@
   function money(n){return '₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});}
   function q(){
     var fd=new FormData(f),p=new URLSearchParams();
-    ['room_type_id','check_in','check_out','adults','children','coupon'].forEach(function(k){p.append(k,fd.get(k)||'');});
+    ['room_type_id','check_in','check_out','adults','children','coupon','rate_plan_id','package_id'].forEach(function(k){p.append(k,fd.get(k)||'');});
     document.querySelectorAll('.addon:checked').forEach(function(c){p.append(c.name,1);});
     fetch('{{ route('admin.quote') }}?'+p.toString(),{headers:{Accept:'application/json'}}).then(function(r){return r.json();}).then(function(d){
       var h='<b>Price summary</b><div class="row"><span>'+d.nights+' night(s)</span><span>'+money(d.room_total)+'</span></div>';
       if(d.discount>0)h+='<div class="row"><span>Discount</span><span>-'+money(d.discount)+'</span></div>';
       d.addons.forEach(function(a){h+='<div class="row"><span>'+a.name+'</span><span>'+money(a.total)+'</span></div>';});
+      if(d.plan_error)h+='<div class="flash err">'+d.plan_error+'</div>';
       h+='<div class="row"><span>GST</span><span>'+money(d.tax_total)+'</span></div><div class="row tot"><span>Total</span><span>'+money(d.grand_total)+'</span></div><div class="small muted">Rooms left: '+d.left+'</div>';
       sum.innerHTML=h;var m=document.getElementById('cmsg');m.textContent=d.coupon_error||(d.coupon_ok?'Coupon applied':'');
     });

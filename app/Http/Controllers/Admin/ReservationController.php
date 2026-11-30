@@ -42,6 +42,8 @@ class ReservationController extends Controller
             'types' => RoomType::query()->where('active', true)->orderBy('sort')->get(),
             'addons' => Addon::query()->where('active', true)->get(),
             'companies' => Company::query()->where('active', true)->orderBy('name')->get(),
+            'plans' => \App\Models\RatePlan::query()->where('active', true)->orderBy('name')->get(),
+            'packages' => \App\Models\Package::query()->where('active', true)->orderBy('name')->get(),
             'walkin' => $r->boolean('walkin'),
         ]);
     }
@@ -54,7 +56,7 @@ class ReservationController extends Controller
             'name' => 'required|string|max:120', 'phone' => 'nullable|string|max:30', 'email' => 'nullable|email',
             'coupon' => 'nullable|string', 'source' => 'required|string', 'company_id' => 'nullable|integer',
             'special_requests' => 'nullable|string', 'notes' => 'nullable|string', 'room_id' => 'nullable|integer',
-            'status' => 'nullable|in:pending,confirmed', 'addons' => 'nullable|array', 'ota_name' => 'nullable|string', 'ota_reference' => 'nullable|string',
+            'status' => 'nullable|in:pending,confirmed', 'rate_plan_id' => 'nullable|integer', 'package_id' => 'nullable|integer', 'addons' => 'nullable|array', 'ota_name' => 'nullable|string', 'ota_reference' => 'nullable|string',
         ]);
         $d['addons'] = collect($d['addons'] ?? [])->map(fn ($q) => (int) $q)->filter()->all();
         $d['status'] ??= 'confirmed';

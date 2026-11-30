@@ -43,6 +43,7 @@ class Resources
                     ['max_adults', 'number', 'Max adults', 'required' => true, 'default' => 2],
                     ['max_children', 'number', 'Max children', 'required' => true, 'default' => 1],
                     ['amenities', 'tags', 'Amenities (comma separated)'],
+                    ['channel_code', 'text', 'Channel code', 'help' => 'The room code your channel manager or OTA uses for this type. Leave blank to use the URL slug.'],
                     ['sort', 'number', 'Sort order', 'default' => 0],
                     ['active', 'checkbox', 'Show on website', 'default' => true],
                 ],

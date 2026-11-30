@@ -59,7 +59,7 @@ class Pricing
      *
      * @param  array<int,int>  $addonQuantities  addon id => quantity (0 = not taken)
      */
-    public static function quote(RoomType $type, CarbonInterface $from, CarbonInterface $to, int $adults = 1, int $children = 0, array $addonQuantities = [], ?string $couponCode = null, ?RatePlan $plan = null): array
+    public static function quote(RoomType $type, CarbonInterface $from, CarbonInterface $to, int $adults = 1, int $children = 0, array $addonQuantities = [], ?string $couponCode = null, ?RatePlan $plan = null, ?float $fixedTotal = null): array
     {
         $nights = Availability::nightsBetween($from, $to);
         $seasons = SeasonalRate::query()->where('active', true)
@@ -68,8 +68,12 @@ class Pricing
 
         $roomTotal = 0.0;
         $lines = [];
-        foreach ($nights as $night) {
+        $count = max(1, $nights->count());
+        foreach ($nights as $i => $night) {
             $rate = self::nightlyRate($type, $night, $plan, $seasons);
+            if ($fixedTotal !== null) { // a package: one price for the stay, shared over the nights to the paisa
+                $rate = $i === $count - 1 ? round($fixedTotal - $roomTotal, 2) : round($fixedTotal / $count, 2);
+            }
             $roomTotal += $rate;
             $lines[] = ['date' => $night->toDateString(), 'rate' => $rate];
         }

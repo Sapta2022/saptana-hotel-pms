@@ -9,7 +9,7 @@
 | 5 | Housekeeping board (auto tasks on checkout and room moves, checklists, inspection, stay-over plan), maintenance tickets (block a room, photos), lost and found, staff-app panels | Done, tested |
 | 6 | Restaurant and room-service orders (KOT, kitchen screen, sold-out toggles, charge to room or pay at table, printable bill), minibar/laundry/spa/transport room charges, menu and price lists | Done, tested |
 | 7 | Roster, leave, attendance with location check, payroll CSV | Done, tested |
-| 8 | iCal sync, rate plans, packages, group blocks, channel adapter (stub) | |
+| 8 | Rate plans (member, corporate, non-refundable, meals), packages, rate calendar, group blocks (hold, pickup, release, convert), iCal import and export, channel-manager link (demo mode, custom HTTP, booking webhook, sync log) | Done, tested |
 | 9 | Multi-hotel, subscriptions (stub), Tally export, onboarding, isolation tests | |
 
 Live keys needed only for: WhatsApp, a real channel manager, Razorpay live, phone push.

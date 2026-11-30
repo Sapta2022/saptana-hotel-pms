@@ -53,6 +53,16 @@ class NightlyCommand extends Command
             $planned = \App\Services\HousekeepingService::planDay();
             $this->line("  housekeeping tasks planned: $planned");
 
+            // 5. Group blocks whose release date has come: unused rooms go back on sale
+            $groups = \App\Services\GroupBlockService::releaseDue();
+            $this->line("  group blocks released: $groups");
+
+            // 6. Tell the channel manager what is left for the next 90 days (a safety net behind the instant pushes)
+            if (\App\Services\ChannelManager::active()) {
+                [$st, $detail] = \App\Services\ChannelManager::pushAll();
+                $this->line("  channel push: $st");
+            }
+
             foreach (config('hotel.nightly_hooks', []) as $hook) {
                 app($hook)->run($hotel);
             }
