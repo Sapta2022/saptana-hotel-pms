@@ -19,6 +19,8 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'active' => 'boolean',
+            'joined_on' => 'date:Y-m-d',
+            'monthly_salary' => 'decimal:2',
             'last_login_at' => 'datetime',
         ];
     }

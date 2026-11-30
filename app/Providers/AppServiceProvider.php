@@ -25,6 +25,18 @@ class AppServiceProvider extends ServiceProvider
     private function staffPanels(): void
     {
         $panels = $this->app->make('staff.panels');
+        $panels['staff.panels.me'] = function () {
+            $u = auth()->user();
+            $show = $u && $u->role !== 'owner' && $u->hotel_id;
+
+            return ['show' => $show,
+                'shiftToday' => $show ? \App\Models\RosterShift::query()->where('user_id', $u->id)->whereDate('shift_date', today())->first() : null,
+                'open' => $show ? \App\Services\AttendanceService::open($u) : null,
+                'done' => $show ? \App\Models\AttendanceRecord::query()->where('user_id', $u->id)->whereDate('work_date', today())->whereNotNull('clock_out')->latest('id')->first() : null,
+                'week' => $show ? \App\Models\RosterShift::query()->where('user_id', $u->id)->whereBetween('shift_date', [today()->toDateString(), today()->addDays(6)->toDateString()])->where('shift', '!=', 'off')->orderBy('shift_date')->get() : collect(),
+                'balance' => $show ? \App\Services\LeaveService::balance($u) : [],
+                'leaves' => $show ? \App\Models\LeaveRequest::query()->where('user_id', $u->id)->where('to_date', '>=', today()->subDays(7)->toDateString())->orderBy('from_date')->get() : collect()];
+        };
         $panels['staff.panels.housekeeping'] = function () {
             $u = auth()->user();
             $show = $u && $u->role === 'housekeeping';

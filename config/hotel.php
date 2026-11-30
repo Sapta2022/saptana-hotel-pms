@@ -25,6 +25,14 @@ return [
     // GST % suggested when a charge is posted to the folio (staff can change it).
     'folio_gst' => ['restaurant' => 5, 'minibar' => 18, 'laundry' => 18, 'spa' => 18, 'transport' => 5, 'other' => 18],
     'folio_categories' => ['restaurant' => 'Restaurant', 'minibar' => 'Minibar', 'laundry' => 'Laundry', 'spa' => 'Spa', 'transport' => 'Transport', 'other' => 'Other / damage / late check-out'],
+    // Staff, attendance and payroll
+    'shifts' => ['morning' => ['Morning', '07:00', '15:00'], 'general' => ['General', '09:00', '18:00'], 'evening' => ['Evening', '15:00', '23:00'], 'night' => ['Night', '23:00', '07:00'], 'off' => ['Off', null, null]],
+    'late_grace_minutes' => 15,
+    'attendance_block_offsite' => false, // true: refuse clock-in away from the hotel (otherwise it is allowed and flagged for the manager)
+    'full_day_hours' => 6,               // worked at least this long = full day
+    'half_day_hours' => 3,               // at least this long = half day, less = absent
+    'weekly_off_day' => 0,               // day treated as off when a staff member has no roster entry (0 = Sunday)
+    'leave_allowance' => ['casual' => 12, 'sick' => 10, 'earned' => 15], // paid days per year
     // Housekeeping
     'require_inspection' => true,        // a cleaned room becomes "clean"; a supervisor inspects it to make it "inspected"
     'housekeeping_auto_assign' => true,  // give new tasks to the housekeeper with the fewest open tasks

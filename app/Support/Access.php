@@ -25,6 +25,7 @@ class Access
         'rates' => ['label' => 'Rates & offers', 'roles' => ['manager']],
         'distribution' => ['label' => 'OTA & channels', 'roles' => ['manager']],
         'messages' => ['label' => 'Messages', 'roles' => ['manager', 'front_desk']],
+        'payroll' => ['label' => 'Payroll', 'roles' => ['manager', 'accountant']],
         'hr' => ['label' => 'Staff & HR', 'roles' => ['manager']],
         'setup' => ['label' => 'Hotel setup', 'roles' => ['manager']],
         'chain' => ['label' => 'Chain & SaaS', 'roles' => []],
