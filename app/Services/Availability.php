@@ -123,4 +123,11 @@ class Availability
             ->orderBy('number')
             ->get();
     }
+
+    /** Free rooms of every type for the dates (used when moving a guest to any room). */
+    public static function freeRoomsAll(CarbonInterface $from, CarbonInterface $to, ?int $ignoreReservationId = null): Collection
+    {
+        return RoomType::query()->orderBy('sort')->get()
+            ->flatMap(fn ($t) => self::freeRooms($t, $from, $to, $ignoreReservationId)->each(fn ($r) => $r->setRelation('roomType', $t)));
+    }
 }

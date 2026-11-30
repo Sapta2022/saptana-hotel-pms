@@ -19,6 +19,10 @@ class Guest extends Model
             'is_foreign' => 'boolean',
             'vip' => 'boolean',
             'visa_expiry' => 'date:Y-m-d',
+            'date_of_birth' => 'date:Y-m-d',
+            'passport_expiry' => 'date:Y-m-d',
+            'arrived_india_on' => 'date:Y-m-d',
+            'blacklisted' => 'boolean',
         ];
     }
 

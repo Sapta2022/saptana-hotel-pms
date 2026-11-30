@@ -4,7 +4,7 @@
 |---|---|---|
 | 1 | Public booking site, back office, reservations, room chart, staff app (PWA) | Done, tested |
 | 2 | Payments (Razorpay live API + demo mode), email + WhatsApp (log + wa.me link), GST invoices, CSV export | Done, tested |
-| 3 | Check-in/out, ID capture, Form C sheet, guest database, walk-ins | |
+| 3 | Check-in/out, ID capture, Form C sheet + 24h clock, guest database, walk-ins, room change, date change, activity log | Done, tested |
 | 4 | Folio, split bills, credit accounts, cash shifts, night audit, reports | |
 | 5 | Housekeeping board, checklists, maintenance, lost and found | |
 | 6 | Restaurant and room-service POS, KOT, minibar, laundry, spa | |

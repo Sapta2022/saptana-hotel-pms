@@ -23,12 +23,27 @@ class Reservation extends Model
             'checked_in_at' => 'datetime',
             'checked_out_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'form_c_due_at' => 'datetime',
+            'form_c_filed_at' => 'datetime',
             'total_amount' => 'decimal:2',
             'room_total' => 'decimal:2',
             'addons_total' => 'decimal:2',
             'discount' => 'decimal:2',
             'advance_required' => 'decimal:2',
         ];
+    }
+
+    public function stayGuests(): HasMany
+    {
+        return $this->hasMany(StayGuest::class);
+    }
+
+    /** Everyone on the booking, primary guest first. */
+    public function allGuests()
+    {
+        $this->loadMissing(['guest', 'stayGuests.guest']);
+
+        return collect([$this->guest])->merge($this->stayGuests->pluck('guest'))->filter()->unique('id')->values();
     }
 
     public function nights(): int

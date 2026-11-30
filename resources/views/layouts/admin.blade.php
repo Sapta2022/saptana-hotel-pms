@@ -13,7 +13,7 @@
 @php
     $u = auth()->user();
     $nav = [
-        'Daily' => [['dashboard','admin.dashboard','Dashboard'],['reservations','admin.reservations.index','Reservations'],['roomchart','admin.chart','Room chart'],['guests','admin.guests.index','Guests']],
+        'Daily' => [['dashboard','admin.dashboard','Dashboard'],['reservations','admin.reservations.index','Reservations'],['roomchart','admin.chart','Room chart'],['reservations','admin.formc.index','Form C (foreign guests)'],['guests','admin.guests.index','Guests']],
         'Money' => [['billing','admin.billing.index','Billing & folios'],['billing','admin.cash.index','Cash shifts'],['reports','admin.reports.index','Reports & night audit']],
         'Operations' => [['housekeeping','admin.housekeeping.index','Housekeeping'],['maintenance','admin.maintenance.index','Maintenance'],['pos','admin.pos.index','Restaurant & services'],['messages','admin.messages.index','Messages']],
         'Revenue' => [['rates','admin.rates.index','Rates & plans'],['distribution','admin.channels.index','OTA & channels']],

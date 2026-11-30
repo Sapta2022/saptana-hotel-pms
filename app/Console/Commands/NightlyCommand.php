@@ -42,6 +42,13 @@ class NightlyCommand extends Command
                 });
             $this->line("  released holds: $released");
 
+            // 3. Form C: warn the manager about foreign guests whose 24 hours are nearly up
+            $due = Reservation::query()->where('form_c_status', 'pending')->where('form_c_due_at', '<', now()->addHours(6))->count();
+            if ($due) {
+                \App\Support\Activity::notify('Form C overdue or due soon', $due.' foreign guest(s) need Form C filed', '/admin/form-c', 'manager');
+            }
+            $this->line("  form C due soon: $due");
+
             foreach (config('hotel.nightly_hooks', []) as $hook) {
                 app($hook)->run($hotel);
             }

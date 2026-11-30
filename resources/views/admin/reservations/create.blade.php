@@ -3,6 +3,7 @@
 @section('content')
 <div class="topbar"><h1>{{ $walkin ? 'Walk-in guest' : 'New booking' }}</h1><a class="btn ghost" href="{{ route('admin.reservations.index') }}">Back</a></div>
 <form method="post" action="{{ route('admin.reservations.store') }}" id="bf" class="grid" style="grid-template-columns:2fr 1fr;align-items:start">@csrf
+@if ($walkin)<input type="hidden" name="walkin" value="1">@endif
 <div class="card">
     <div class="grid g2">
         <div class="field"><label>Room type *</label><select name="room_type_id" required>@foreach ($types as $t)<option value="{{ $t->id }}" @selected(old('room_type_id')==$t->id)>{{ $t->name }} - &#8377;{{ number_format($t->base_rate) }}</option>@endforeach</select></div>

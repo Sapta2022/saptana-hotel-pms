@@ -130,4 +130,52 @@ class BookingService
 
         return $ref;
     }
+
+    /**
+     * Change the dates, room or room type of an existing booking and re-price it.
+     * Add-ons already on the booking are kept as they are. Throws RuntimeException if it cannot be done.
+     */
+    public static function reschedule(Reservation $res, Carbon $from, Carbon $to, ?int $roomId = null, ?int $typeId = null): Reservation
+    {
+        if (! in_array($res->status, ['pending', 'confirmed', 'checked_in'], true)) {
+            throw new RuntimeException('This booking can no longer be changed.');
+        }
+        if ($to->lte($from)) {
+            throw new RuntimeException('Check-out must be after check-in.');
+        }
+        if ($res->status === 'checked_in' && $from->toDateString() !== $res->check_in->toDateString()) {
+            throw new RuntimeException('The arrival date of a guest who is already in the hotel cannot change.');
+        }
+
+        $room = $roomId ? \App\Models\Room::query()->findOrFail($roomId) : null;
+        $type = RoomType::query()->findOrFail($room?->room_type_id ?? $typeId ?? $res->room_type_id);
+
+        if ($room) {
+            if (! Availability::freeRooms($type, $from, $to, $res->id)->contains('id', $room->id)) {
+                throw new RuntimeException('Room '.$room->number.' is not free for those dates.');
+            }
+        } elseif ($res->room_id) {
+            // Keep the assigned room only if it is still free; otherwise unassign it.
+            $keep = Availability::freeRooms($type, $from, $to, $res->id)->contains('id', $res->room_id);
+            if (! $keep && $res->status === 'checked_in') {
+                throw new RuntimeException('Your room is not free for the extra nights. Move the guest to another room first.');
+            }
+            $room = $keep ? $res->room : null;
+        }
+        if (Availability::countFor($type, $from, $to, $res->id) < 1) {
+            throw new RuntimeException('No rooms of that type are free for those dates.');
+        }
+
+        $q = Pricing::quote($type, $from, $to, $res->adults, $res->children, [], $res->coupon_code, $res->ratePlan);
+        $addons = $res->addons;
+        $extra = (float) $addons->sum('total') + (float) $addons->sum(fn ($a) => $a->total * $a->gst_rate / 100);
+        $res->update([
+            'room_type_id' => $type->id, 'room_id' => $room?->id, 'check_in' => $from->toDateString(), 'check_out' => $to->toDateString(),
+            'room_total' => $q['room_total'], 'discount' => $q['discount'], 'nightly_rates' => $q['nightly'],
+            'total_amount' => round($q['grand_total'] + $extra, 2),
+        ]);
+        Activity::log('reservation.rescheduled', $res, $res->reference.' now '.$from->format('d M').' to '.$to->format('d M').($room ? ', room '.$room->number : ''));
+
+        return $res->fresh();
+    }
 }

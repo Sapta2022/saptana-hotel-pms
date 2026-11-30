@@ -26,6 +26,7 @@ class DashboardController extends Controller
             'Departures today' => $departures->count(),
             'Bookings next 7 days' => $next7,
             'Dirty rooms' => Room::query()->where('status', 'dirty')->count(),
+            'Form C pending' => Reservation::query()->where('form_c_status', 'pending')->count(),
         ];
         $alerts = StaffNotification::query()
             ->where(fn ($q) => $q->whereNull('user_id')->orWhere('user_id', auth()->id()))

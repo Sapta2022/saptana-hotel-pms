@@ -70,8 +70,6 @@ Route::middleware('auth')->prefix('admin')->name('admin.')->group(function () {
     });
     Route::middleware('role:'.Access::roles('rates'))->get('/rates', [Admin\SetupController::class, 'rates'])->name('rates.index');
 
-    Route::get('/guests', [Admin\ResourceController::class, 'index'])->defaults('resource', 'guests')->name('guests.index');
-
     // Phase files add their own routes here.
     foreach (glob(base_path('routes/phases/*.php')) as $file) {
         require $file;

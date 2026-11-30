@@ -65,6 +65,10 @@ class ReservationController extends Controller
             return back()->withInput()->with('err', $e->getMessage());
         }
 
+        if ($r->boolean('walkin') && $res->check_in->isToday()) {
+            return redirect()->route('admin.checkin.form', $res)->with('ok', 'Booking '.$res->reference.' created. Complete the check-in.');
+        }
+
         return redirect()->route('admin.reservations.show', $res)->with('ok', 'Booking '.$res->reference.' created.');
     }
 
