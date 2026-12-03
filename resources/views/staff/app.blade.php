@@ -4,7 +4,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}"><meta name="theme-color" content="#14202b">
 <link rel="manifest" href="{{ route('manifest') }}">
 <title>Staff app - {{ $currentHotel?->name }}</title>
-<link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<link rel="stylesheet" href="{{ asset('css/app.css').'?v='.@filemtime(public_path('css/app.css')) }}">
 <style>body{background:#14202b}.sa{max-width:560px;margin:0 auto;padding:14px}.sa .card{margin-bottom:12px}.sa h1{color:#fff}.sa .sub{color:#9fb0c8;margin-bottom:12px}.big{display:block;text-align:center;padding:14px;font-size:1.05rem}</style>
 </head><body>
 <div class="sa">
