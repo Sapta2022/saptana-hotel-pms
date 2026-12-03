@@ -119,6 +119,11 @@ class DemoSeeder extends Seeder
             }
         }
 
+        // Six weeks of demo history. Skipped in tests, which seed this database once per test.
+        if (! app()->runningUnitTests() && class_exists(Phase12Seeder::class)) {
+            $this->call(Phase12Seeder::class);
+        }
+
         Tenant::reset();
     }
 }

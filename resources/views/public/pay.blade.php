@@ -10,7 +10,7 @@
         @if (! $available)
             <div class="flash err">Online payment is not available. Please pay at the hotel.</div>
         @else
-            @unless ($live)<div class="flash" style="background:#fff1d6;color:#8a5b00">Demo mode: no real money is taken.</div>@endunless
+            @unless ($live)<div class="flash">Demo mode: no real money is taken.</div>@endunless
             <button class="btn alt" id="payBtn" type="button">{{ $live ? 'Pay securely' : 'Pay now (demo)' }}</button>
             <div class="small" id="payMsg" style="margin-top:8px"></div>
         @endif

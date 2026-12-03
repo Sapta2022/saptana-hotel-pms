@@ -1,5 +1,5 @@
 <div class="room">
-    <div class="pic">{{ $t->name }}</div>
+    <div class="pic"><span>{{ $t->name }}</span></div>
     <div class="body">
         <h3>{{ $t->name }}</h3>
         <div class="muted small">{{ $t->description }}</div>

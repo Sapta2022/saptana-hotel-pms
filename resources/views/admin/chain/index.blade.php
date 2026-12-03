@@ -1,13 +1,18 @@
 @extends('layouts.admin')
 @section('title', 'Hotels')
 @section('content')
-<div class="topbar"><h1>{{ count($rows) > 1 ? 'All hotels' : 'My hotel' }}</h1><div>
+<div class="topbar"><h1>{{ count($rows) > 1 ? 'All hotels' : ($multi ? 'My hotels' : 'Hotel overview') }}</h1>@if ($multi)<div>
     <a class="btn" href="#new">+ Add a hotel</a>
     <a class="btn ghost" href="{{ route('admin.resource.index', 'subscription-plans') }}">Plans (if you sell this system)</a>
-    <a class="btn ghost" href="{{ route('admin.chain.invoices.csv') }}">Invoices (CSV)</a></div></div>
-@if (count($rows) < 2)
-<div class="card" style="margin-bottom:14px;border-left:5px solid var(--brand)"><b>You run one hotel, so there is nothing else to set up.</b>
-    <p class="muted" style="margin:6px 0 0">Everything works for a single hotel on its own. If you open a second property, add it with <a href="#new">Add a hotel</a> below: it gets its own rooms, rates, staff, departments, stock and bills, completely separate. A hotel switcher and this comparison screen then appear for you automatically.</p></div>
+    <a class="btn ghost" href="{{ route('admin.chain.invoices.csv') }}">Invoices (CSV)</a></div>@endif</div>
+@if (! $multi)
+<div class="card" style="margin-bottom:14px;border-left:5px solid var(--gold)"><b>You run one hotel, so there is nothing else to set up.</b>
+    <p class="muted" style="margin:6px 0 10px">Everything works for a single hotel on its own. If you open a second property later, turn on multiple hotels. Each hotel then gets its own rooms, rates, staff, departments, stock and bills, completely separate.</p>
+    <form method="post" action="{{ route('admin.chain.multi') }}" onsubmit="return confirm('Turn on multiple hotels? You can switch it off again while you still have one hotel.')">@csrf<input type="hidden" name="on" value="1"><button class="btn ghost" type="submit">I run more than one hotel</button></form></div>
+@elseif (count($rows) < 2)
+<div class="card" style="margin-bottom:14px;border-left:5px solid var(--gold)"><b>Multiple hotels is on.</b>
+    <p class="muted" style="margin:6px 0 0">Add your next property with <a href="#new">Add a hotel</a> below: it gets its own rooms, rates, staff, departments, stock and bills, completely separate.</p>
+    <form method="post" action="{{ route('admin.chain.multi') }}" style="margin-top:8px">@csrf<input type="hidden" name="on" value="0"><button class="btn sm ghost" type="submit">Turn off, I only have one hotel</button></form></div>
 @else
 <p class="muted">Each hotel has its own rooms, rates, departments, staff logins, stock and bills. Use <b>Open</b> to work inside a hotel, or the switcher at the top of any page. Staff only ever see the hotel they belong to.</p>
 @endif
@@ -34,6 +39,7 @@
 @endforeach
 </tbody></table></div>
 
+@if ($multi)
 <div class="card" style="margin-top:16px" id="new">
 <h3>Add a hotel</h3>
 <form method="post" action="{{ route('admin.chain.store') }}" class="grid g3">@csrf
@@ -52,4 +58,5 @@
 </form>
 <p class="muted small">This creates the hotel, its manager's login (a random password is shown once), the ten standard departments (Front Office, Housekeeping, Restaurant, Kitchen, Laundry, Maintenance, Accounts, HR, Store and Management), message templates, housekeeping checklists, a starter menu and the go-live checklist. The manager then adds the department users from Departments &amp; logins. Each hotel's data is separate from every other hotel's.</p>
 </div>
+@endif
 @endsection

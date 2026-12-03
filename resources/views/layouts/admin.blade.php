@@ -7,13 +7,17 @@
 <meta name="theme-color" content="#14202b">
 <link rel="manifest" href="{{ route('manifest') }}">
 <title>@yield('title', 'Back office') - {{ $currentHotel?->name }}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="{{ asset('icon.svg') }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
 @php
     $u = auth()->user();
-    $accent = $u->isOwner() ? '#0f4c5c' : \App\Support\Portal::meta($u->role)[1];
+    $accent = $u->isOwner() ? '#C9A55C' : \App\Support\Portal::meta($u->role)[1];
     $hotelCount = \App\Models\Hotel::query()->count();
+    $multi = \App\Support\AppSettings::multiHotel();
     // [module, route name, label, route params]
     $nav = [
         'Daily' => [['dashboard','admin.dashboard','Home / dashboard'],['reservations','admin.reservations.index','Reservations'],['roomchart','admin.chart','Room chart'],['reservations','admin.formc.index','Form C (foreign guests)'],['guests','admin.guests.index','Guests']],
@@ -31,14 +35,14 @@
     $here = url()->current();
     $meta = \App\Support\Portal::meta($u->isOwner() ? 'manager' : $u->role);
 @endphp
-<style>:root{--brand:{{ $accent }}}.side .logo small{display:block;font-weight:500;font-size:.72rem;color:#9fb0c8;margin-top:2px}.side .logo{border-bottom:3px solid {{ $accent }}}</style>
+<style>:root{--brand:{{ $accent }}}.side .logo small{display:block;font-weight:500;font-size:.72rem;color:#9fb0c8;margin-top:2px}.side .logo{border-bottom:1px solid #26262a;position:relative}.side .logo::after{content:'';position:absolute;left:10px;bottom:-1px;width:46px;height:2px;background:{{ $accent }}}</style>
 <div class="app">
 <aside class="side">
     <div class="logo">{{ $currentHotel?->name ?? 'Hotel' }}<small>{{ $u->isOwner() ? 'Owner - all hotels, all departments' : $meta[0] }}</small></div>
     @if ($u->isOwner())
-        <div class="grp">Hotels @if($hotelCount > 1)({{ $hotelCount }})@endif</div>
-        <a href="{{ route('admin.chain.index') }}" class="{{ request()->routeIs('admin.chain.*') ? 'on' : '' }}">{{ $hotelCount > 1 ? 'All hotels & compare' : 'My hotel' }}</a>
-        <a href="{{ route('admin.chain.index') }}#new">+ Add another hotel</a>
+        <div class="grp">{{ $multi ? 'Hotels' : 'My hotel' }} @if($hotelCount > 1)({{ $hotelCount }})@endif</div>
+        <a href="{{ route('admin.chain.index') }}" class="{{ request()->routeIs('admin.chain.*') ? 'on' : '' }}">{{ $hotelCount > 1 ? 'All hotels & compare' : ($multi ? 'My hotels' : 'Hotel overview') }}</a>
+        @if ($multi)<a href="{{ route('admin.chain.index') }}#new">+ Add another hotel</a>@endif
     @endif
     @if (! $u->isOwner())<a href="{{ route('admin.portal', $u->role) }}" class="{{ request()->routeIs('admin.portal') ? 'on' : '' }}">My workspace</a>@endif
     @foreach ($nav as $group => $items)

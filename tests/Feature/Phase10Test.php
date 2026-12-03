@@ -190,8 +190,16 @@ class Phase10Test extends TestCase
     public function test_one_hotel_works_without_any_chain_clutter(): void
     {
         Hotel::where('id', '!=', 1)->delete();
-        $this->as('owner@example.com')->get('/admin')->assertOk()->assertDontSee('name="hotel_id"', false)->assertSee('Add another hotel');
-        $this->get(route('admin.chain.index'))->assertOk()->assertSee('one hotel')->assertSee('Add a hotel');
+        $this->as('owner@example.com')->get('/admin')->assertOk()->assertDontSee('name="hotel_id"', false)->assertDontSee('Add another hotel');
+        $this->get(route('admin.chain.index'))->assertOk()->assertSee('one hotel')->assertSee('I run more than one hotel')->assertDontSee('Add a hotel')->assertDontSee('name="manager_email"', false);
+        // adding a hotel is refused until the owner turns the setting on
+        $this->post(route('admin.chain.store'), ['name' => 'Too Early', 'manager_name' => 'X', 'manager_email' => 'early@example.com'])->assertSessionHas('err');
+        $this->assertSame(0, Hotel::where('name', 'Too Early')->count());
+        $this->post(route('admin.chain.multi'), ['on' => 1])->assertSessionHas('ok');
+        $this->get('/admin')->assertOk()->assertSee('Add another hotel');
+        $this->get(route('admin.chain.index'))->assertOk()->assertSee('Add a hotel')->assertSee('Multiple hotels is on');
+        $this->post(route('admin.chain.multi'), ['on' => 0])->assertSessionHas('ok'); // can go back while there is one hotel
+        $this->get('/admin')->assertOk()->assertDontSee('Add another hotel');
     }
 
     public function test_a_group_user_can_be_given_access_to_several_hotels(): void

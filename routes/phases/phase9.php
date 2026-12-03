@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 // Phase 9: chain dashboard (owner only), subscriptions, Tally export, go-live checklist. Loaded inside the /admin group.
 Route::middleware('role:owner')->prefix('chain')->name('chain.')->group(function () {
     Route::get('/', [Admin\ChainController::class, 'index'])->name('index');
+    Route::post('/multi', [Admin\ChainController::class, 'multi'])->name('multi');
     Route::post('/hotels', [Admin\ChainController::class, 'store'])->name('store');
     Route::get('/hotels/{hotel}', [Admin\ChainController::class, 'hotel'])->name('hotel');
     Route::put('/hotels/{hotel}', [Admin\ChainController::class, 'update'])->name('update');

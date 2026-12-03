@@ -1,5 +1,6 @@
 @extends($layout)
 @section('title', 'Invoice '.$inv->number)
+@section('bodyclass', 'paper')
 @section('content')
 @php $h = $currentHotel; $res = $inv->reservation; @endphp
 <div class="@if($layout === 'layouts.public') wrap @endif" style="max-width:860px;margin:{{ $layout === 'layouts.public' ? '20px auto' : '0' }}">

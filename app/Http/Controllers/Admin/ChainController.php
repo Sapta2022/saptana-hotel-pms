@@ -15,6 +15,7 @@ use App\Services\HotelProvisioner;
 use App\Services\Onboarding;
 use App\Services\ReportService;
 use App\Services\Subscriptions;
+use App\Support\AppSettings;
 use App\Support\Tenant;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -48,14 +49,29 @@ class ChainController extends Controller
         $c = collect($rows);
 
         return view('admin.chain.index', [
-            'rows' => $rows, 'plans' => SubscriptionPlan::query()->where('active', true)->orderBy('monthly_price')->get(),
+            'multi' => AppSettings::multiHotel(), 'rows' => $rows, 'plans' => SubscriptionPlan::query()->where('active', true)->orderBy('monthly_price')->get(),
             'totals' => ['rooms' => $c->sum('rooms'), 'occupied' => $c->sum(fn ($r) => $r['day']['rooms_occupied']), 'available' => $c->sum(fn ($r) => $r['day']['rooms_available']),
                 'today' => $c->sum(fn ($r) => $r['day']['total_revenue']), 'mtd' => $c->sum('mtd'), 'due' => $c->sum('due')],
         ]);
     }
 
+    /** The owner switches "I run more than one hotel" on (or back off while there is still only one hotel). */
+    public function multi(Request $r)
+    {
+        $on = $r->boolean('on');
+        if (! $on && Hotel::query()->count() > 1) {
+            return back()->with('err', 'You have more than one hotel, so this cannot be turned off.');
+        }
+        AppSettings::set('multi_hotel', $on ? '1' : '0');
+
+        return redirect()->route('admin.chain.index')->with('ok', $on ? 'Multiple hotels is on. You can now add another hotel.' : 'Back to a single hotel.');
+    }
+
     public function store(Request $r)
     {
+        if (! AppSettings::multiHotel()) {
+            return redirect()->route('admin.chain.index')->with('err', 'Turn on "multiple hotels" first.');
+        }
         $d = $r->validate([
             'name' => 'required|string|max:120', 'city' => 'nullable|string|max:80', 'state' => 'nullable|string|max:80', 'phone' => 'nullable|string|max:30',
             'email' => 'nullable|email|max:120', 'gstin' => 'nullable|string|max:20', 'domain' => 'nullable|string|max:120|unique:hotels,domain',

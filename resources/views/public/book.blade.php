@@ -66,7 +66,7 @@
       h+='<div class="row"><span>GST</span><span>'+money(d.tax_total)+'</span></div><div class="row tot"><span>Total</span><span>'+money(d.grand_total)+'</span></div>';
       if(d.plan_error)h+='<div class="flash err" style="margin-top:8px">'+d.plan_error+'</div>';
       if(d.left<1)h+='<div class="flash err" style="margin-top:8px">Sold out for these dates</div>';
-      else if(d.left<=3)h+='<div class="small" style="color:#8a5b00;margin-top:6px">Only '+d.left+' left</div>';
+      else if(d.left<=3)h+='<div class="small" style="color:var(--gold);margin-top:6px">Only '+d.left+' left</div>';
       sum.innerHTML=h;
       var m=document.getElementById('cmsg');
       m.textContent=d.coupon_error?d.coupon_error:(d.coupon_ok?'Coupon applied':'');m.style.color=d.coupon_error?'#c0392b':'#1b8a5a';
