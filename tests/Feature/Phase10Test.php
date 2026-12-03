@@ -40,7 +40,7 @@ class Phase10Test extends TestCase
     public function test_every_hotel_gets_the_standard_departments_and_staff_are_placed_in_them(): void
     {
         foreach (Hotel::all() as $h) {
-            $this->assertSame(10, Department::withoutGlobalScopes()->where('hotel_id', $h->id)->count(), $h->name);
+            $this->assertSame(12, Department::withoutGlobalScopes()->where('hotel_id', $h->id)->count(), $h->name);
         }
         $this->assertSame(0, User::where('hotel_id', 1)->where('role', '!=', 'owner')->where('role', '!=', 'staff')->whereNull('department_id')->count());
         $restaurant = Department::where('profile', 'waiter')->first();
@@ -174,7 +174,7 @@ class Phase10Test extends TestCase
         $resp = $this->post(route('admin.chain.store'), ['name' => 'Sea Breeze Digha', 'city' => 'Digha', 'manager_name' => 'Sea Manager', 'manager_email' => 'sea@example.com', 'sample_rooms' => '1']);
         $h = Hotel::where('slug', 'sea-breeze-digha')->firstOrFail();
         $resp->assertRedirect();
-        $this->assertSame(10, Department::withoutGlobalScopes()->where('hotel_id', $h->id)->count());
+        $this->assertSame(12, Department::withoutGlobalScopes()->where('hotel_id', $h->id)->count());
         $mgr = User::where('email', 'sea@example.com')->first();
         $this->assertSame('Management', Department::withoutGlobalScopes()->find($mgr->department_id)->name);
         // the owner switches to it; the stock and laundry of hotel 1 are not visible there

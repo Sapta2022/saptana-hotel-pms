@@ -18,7 +18,7 @@ use RuntimeException;
  */
 class Subscriptions
 {
-    public const OPTIONAL = ['audit', 'reports', 'housekeeping', 'maintenance', 'services', 'pos', 'rates', 'distribution', 'messages', 'payroll', 'hr', 'laundry', 'inventory', 'purchase', 'requisitions', 'expenses'];
+    public const OPTIONAL = ['audit', 'reports', 'housekeeping', 'maintenance', 'services', 'pos', 'rates', 'distribution', 'messages', 'payroll', 'hr', 'laundry', 'inventory', 'purchase', 'requisitions', 'expenses', 'banquet', 'spa', 'payables', 'recipes'];
 
     /** Route name prefix => module, used to block a page whose module the plan does not include. */
     public const ROUTE_MODULES = [
@@ -26,6 +26,7 @@ class Subscriptions
         'admin.maintenance.' => 'maintenance', 'admin.hr.' => 'hr', 'admin.me.' => 'hr', 'admin.payroll.' => 'payroll', 'admin.rates.' => 'rates',
         'admin.groups.' => 'rates', 'admin.channels.' => 'distribution', 'admin.messages.' => 'messages', 'admin.audit.' => 'audit', 'admin.reports.' => 'reports', 'admin.tally.' => 'reports',
         'admin.laundry.' => 'laundry', 'admin.stock.' => 'inventory', 'admin.purchase.' => 'purchase', 'admin.requests.' => 'requisitions', 'admin.expenses.' => 'expenses',
+        'admin.banquet.' => 'banquet', 'admin.spa.' => 'spa', 'admin.payables.' => 'payables', 'admin.recipes.' => 'recipes',
     ];
 
     public static function current(?int $hotelId = null): ?HotelSubscription

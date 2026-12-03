@@ -15,6 +15,16 @@ class Supplier extends Model
 
     protected function casts(): array
     {
-        return ['active' => 'boolean'];
+        return ['active' => 'boolean', 'opening_balance' => 'decimal:2'];
+    }
+
+    public function bills(): HasMany
+    {
+        return $this->hasMany(SupplierBill::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(SupplierPayment::class);
     }
 }

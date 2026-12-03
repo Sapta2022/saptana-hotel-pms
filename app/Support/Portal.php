@@ -37,12 +37,14 @@ class Portal
             'front_desk' => ['Front office workspace', '#0f4c5c', 'Arrivals, departures, bills and the room chart.', [['New booking', 'admin.reservations.create', 'reservations'], ['Room chart', 'admin.chart', 'roomchart'], ['Billing & folios', 'admin.billing.index', 'billing'], ['Laundry', 'admin.laundry.index', 'laundry']]],
             'housekeeping' => ['Housekeeping workspace', '#2e7d32', 'Rooms to clean, inspect and hand back.', [['Housekeeping board', 'admin.housekeeping.index', 'housekeeping'], ['Room chart', 'admin.chart', 'roomchart'], ['Lost & found', 'admin.lostfound.index', 'housekeeping'], ['Request supplies', 'admin.requests.index', 'requisitions']]],
             'waiter' => ['Restaurant workspace', '#b45309', 'Tables, room service and bills.', [['Orders', 'admin.pos.index', 'pos'], ['Kitchen screen', 'admin.pos.kitchen', 'pos'], ['Menu availability', 'admin.pos.menu', 'pos']]],
-            'kitchen' => ['Kitchen workspace', '#c2410c', 'Orders to cook and dishes to switch off.', [['Kitchen screen', 'admin.pos.kitchen', 'pos'], ['Menu availability', 'admin.pos.menu', 'pos'], ['Request supplies', 'admin.requests.index', 'requisitions']]],
+            'kitchen' => ['Kitchen workspace', '#c2410c', 'Orders to cook and dishes to switch off.', [['Kitchen screen', 'admin.pos.kitchen', 'pos'], ['Menu availability', 'admin.pos.menu', 'pos'], ['Recipe costing', 'admin.recipes.index', 'recipes'], ['Request supplies', 'admin.requests.index', 'requisitions']]],
             'laundry' => ['Laundry workspace', '#0369a1', 'Guest clothes, outside customers and hotel linen.', [['New laundry order', 'admin.laundry.create', 'laundry'], ['Laundry orders', 'admin.laundry.index', 'laundry'], ['Price list', 'admin.resource.index', 'laundry', ['laundry-prices']], ['Request supplies', 'admin.requests.index', 'requisitions']]],
             'maintenance' => ['Maintenance workspace', '#7c3aed', 'Repair tickets and blocked rooms.', [['Tickets', 'admin.maintenance.index', 'maintenance'], ['Request spares', 'admin.requests.index', 'requisitions']]],
-            'accountant' => ['Accounts workspace', '#1d4ed8', 'Money in, money out, closing the day.', [['Billing & folios', 'admin.billing.index', 'billing'], ['Cash shifts', 'admin.cash.index', 'billing'], ['Night audit', 'admin.audit.index', 'audit'], ['Expenses', 'admin.expenses.index', 'expenses'], ['Reports', 'admin.reports.index', 'reports']]],
+            'accountant' => ['Accounts workspace', '#1d4ed8', 'Money in, money out, closing the day.', [['Billing & folios', 'admin.billing.index', 'billing'], ['Cash shifts', 'admin.cash.index', 'billing'], ['Night audit', 'admin.audit.index', 'audit'], ['Expenses', 'admin.expenses.index', 'expenses'], ['Supplier payments', 'admin.payables.index', 'payables'], ['Banquet events', 'admin.banquet.index', 'banquet'], ['Reports', 'admin.reports.index', 'reports']]],
             'hr' => ['HR & admin workspace', '#be185d', 'People, attendance, leave and payroll.', [['Staff & HR', 'admin.hr.index', 'hr'], ['Roster', 'admin.hr.roster', 'hr'], ['Attendance', 'admin.hr.attendance', 'hr'], ['Leave', 'admin.hr.leave', 'hr'], ['Payroll', 'admin.payroll.index', 'payroll'], ['Departments & logins', 'admin.departments.index', 'departments']]],
-            'store' => ['Store & purchase workspace', '#4d7c0f', 'Stock in the store, orders to suppliers, items for departments.', [['Stock', 'admin.stock.index', 'inventory'], ['Stock requests', 'admin.requests.index', 'requisitions'], ['Purchase orders', 'admin.purchase.index', 'purchase'], ['Suppliers', 'admin.resource.index', 'purchase', ['suppliers']]]],
+            'store' => ['Store & purchase workspace', '#4d7c0f', 'Stock in the store, orders to suppliers, items for departments.', [['Stock', 'admin.stock.index', 'inventory'], ['Stock requests', 'admin.requests.index', 'requisitions'], ['Purchase orders', 'admin.purchase.index', 'purchase'], ['Suppliers', 'admin.resource.index', 'purchase', ['suppliers']], ['Supplier payments', 'admin.payables.index', 'payables'], ['Recipe costing', 'admin.recipes.index', 'recipes']]],
+            'spa' => ['Spa workspace', '#0f766e', 'Treatments, therapists and the day schedule.', [['Day schedule', 'admin.spa.index', 'spa'], ['New booking', 'admin.spa.create', 'spa'], ['Treatments & prices', 'admin.resource.index', 'spa', ['spa-treatments']], ['Request supplies', 'admin.requests.index', 'requisitions']]],
+            'banquet' => ['Banquets & events workspace', '#9d174d', 'Enquiries, hall bookings, quotations and event payments.', [['New enquiry', 'admin.banquet.create', 'banquet'], ['Events', 'admin.banquet.index', 'banquet'], ['Halls', 'admin.resource.index', 'banquet', ['banquet-halls']], ['Request supplies', 'admin.requests.index', 'requisitions']]],
             'staff' => ['My workspace', '#475569', 'Your shift, alerts and leave.', [['Staff app', 'staff.app', 'dashboard']]],
         ][$profile] ?? ['Workspace', '#475569', '', []];
     }
@@ -81,6 +83,21 @@ class Portal
                 $stats = ['Received' => $o->where('status', 'received')->count(), 'Washing' => $o->where('status', 'washing')->count(), 'Ready to deliver' => $o->where('status', 'ready')->count(),
                     'Overdue' => $o->filter(fn ($x) => $x->due_at && $x->due_at->isPast())->count(), 'Billed today' => Money::inr((float) LaundryOrder::query()->where('charged', true)->whereDate('created_at', today())->sum('total'))];
                 $lists[] = ['In the laundry', self::rows($o->take(14), fn ($x) => ['title' => $x->number.' - '.($x->room ? 'Room '.$x->room->number : ($x->customer_name ?: 'Hotel linen')), 'sub' => 'due '.$x->due_at?->format('d M H:i'), 'url' => route('admin.laundry.show', $x), 'badge' => $x->status]), 'Nothing in the laundry.'];
+                break;
+
+            case 'spa':
+                $b = \App\Models\SpaBooking::query()->with(['treatment', 'therapist', 'room'])->whereDate('starts_at', today())->orderBy('starts_at')->get();
+                $stats = ['Booked today' => $b->whereIn('status', ['booked', 'in_progress', 'completed'])->count(), 'In session' => $b->where('status', 'in_progress')->count(), 'Still to come' => $b->where('status', 'booked')->count(),
+                    'Revenue today' => Money::inr((float) $b->where('status', 'completed')->sum('total')), 'Unbilled sessions' => \App\Models\SpaBooking::query()->whereIn('status', ['booked', 'in_progress'])->where('charged', false)->whereDate('starts_at', '<=', today())->count()];
+                $lists[] = ['Today\'s schedule', self::rows($b->take(16), fn ($x) => ['title' => $x->starts_at->format('H:i').' '.($x->treatment?->name), 'sub' => ($x->therapist?->name ?? 'unassigned').' - '.($x->room ? 'Room '.$x->room->number : $x->customer_name), 'url' => route('admin.spa.show', $x), 'badge' => $x->status]), 'No bookings today.'];
+                break;
+
+            case 'banquet':
+                $ev = \App\Models\BanquetEvent::query()->with('hall')->whereIn('status', ['enquiry', 'tentative', 'confirmed'])->where('event_date', '>=', $today)->orderBy('event_date')->get();
+                $stats = ['Open enquiries' => $ev->where('status', 'enquiry')->count(), 'Tentative (hall held)' => $ev->where('status', 'tentative')->count(), 'Confirmed ahead' => $ev->where('status', 'confirmed')->count(),
+                    'Events this month' => \App\Models\BanquetEvent::query()->whereIn('status', ['confirmed', 'completed'])->whereBetween('event_date', [today()->startOfMonth()->toDateString(), today()->endOfMonth()->toDateString()])->count(),
+                    'Balance to collect' => Money::inr((float) \App\Models\BanquetEvent::query()->whereIn('status', ['confirmed', 'completed'])->get()->sum(fn ($e) => max($e->balance(), 0)))];
+                $lists[] = ['Coming up', self::rows($ev->take(14), fn ($e) => ['title' => $e->number.' - '.$e->client_name, 'sub' => $e->event_date->format('D d M').' '.$e->start_time.' - '.($e->hall?->name ?? 'no hall').' - '.$e->guests.' guests', 'url' => route('admin.banquet.show', $e), 'badge' => $e->status]), 'No events coming up.'];
                 break;
 
             case 'maintenance':
@@ -153,6 +170,8 @@ class Portal
                 'maintenance' => MaintenanceTicket::query()->where('status', '!=', 'resolved')->count().' open tickets',
                 'accountant' => Money::inr(ReportService::day(today())['received']).' received today',
                 'hr' => AttendanceRecord::query()->whereDate('work_date', today())->whereNotNull('clock_in')->distinct('user_id')->count('user_id').' clocked in',
+                'spa' => \App\Models\SpaBooking::query()->whereDate('starts_at', today())->whereIn('status', ['booked', 'in_progress'])->count().' sessions today',
+                'banquet' => \App\Models\BanquetEvent::query()->whereIn('status', ['enquiry', 'tentative', 'confirmed'])->where('event_date', '>=', today()->toDateString())->count().' events ahead',
                 'store' => StockService::lowStock()->count().' items low, '.StockRequest::query()->where('status', 'requested')->count().' requests',
                 'front_desk' => Reservation::query()->whereIn('status', ['pending', 'confirmed'])->where('check_in', today()->toDateString())->count().' arrivals today',
                 default => 'All departments',

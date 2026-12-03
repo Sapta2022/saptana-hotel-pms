@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('title', $o->number)
 @section('content')
-<div class="topbar"><h1>{{ $o->number }} <span class="badge">{{ $o->status }}</span></h1><a class="btn ghost" href="{{ route('admin.purchase.index') }}">All orders</a></div>
+<div class="topbar"><h1>{{ $o->number }} <span class="badge">{{ $o->status }}</span></h1><div><a class="btn ghost" href="{{ route('admin.purchase.pdf', $o) }}" target="_blank">PDF</a> <a class="btn ghost" href="{{ route('admin.purchase.index') }}">All orders</a></div></div>
 <div class="card"><p><b>{{ $o->supplier?->name }}</b> {{ $o->supplier?->phone }} {{ $o->supplier?->gstin ? '- GSTIN '.$o->supplier->gstin : '' }}<br>
 <span class="muted">Ordered {{ $o->order_date->format('d M Y') }}@if($o->expected_on), expected {{ $o->expected_on->format('d M') }}@endif @if($o->received_at) &middot; received {{ $o->received_at->format('d M Y H:i') }}@endif</span></p>
 <div class="tablewrap"><table><thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Cost</th><th class="num">GST %</th><th class="num">Amount</th></tr></thead><tbody>

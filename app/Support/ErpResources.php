@@ -2,9 +2,11 @@
 
 namespace App\Support;
 
+use App\Models\BanquetHall;
 use App\Models\Department;
 use App\Models\Expense;
 use App\Models\ServiceItem;
+use App\Models\SpaTreatment;
 use App\Models\StockItem;
 use App\Models\Supplier;
 
@@ -53,6 +55,32 @@ class ErpResources
                     ['email', 'email', 'Email'],
                     ['gstin', 'text', 'GSTIN'],
                     ['address', 'text', 'Address'],
+                    ['credit_days', 'number', 'Credit days (bills fall due after)', 'default' => 30],
+                    ['opening_balance', 'number', 'Opening balance owed to supplier (Rs.)', 'default' => 0],
+                    ['active', 'checkbox', 'Active', 'default' => true],
+                ],
+            ],
+            'banquet-halls' => [
+                'label' => 'Banquet halls', 'single' => 'hall', 'model' => BanquetHall::class, 'module' => 'banquet', 'order' => 'name',
+                'columns' => ['name' => 'Hall', 'capacity' => 'Capacity', 'rent' => 'Rent / event', 'active' => 'Active'],
+                'search' => ['name'],
+                'fields' => [
+                    ['name', 'text', 'Hall name', 'required' => true],
+                    ['capacity', 'number', 'Seating capacity', 'required' => true],
+                    ['rent', 'number', 'Standard rent per event (before GST)', 'default' => 0],
+                    ['notes', 'text', 'Notes'],
+                    ['active', 'checkbox', 'Active', 'default' => true],
+                ],
+            ],
+            'spa-treatments' => [
+                'label' => 'Spa treatments', 'single' => 'treatment', 'model' => SpaTreatment::class, 'module' => 'spa', 'order' => 'name',
+                'columns' => ['name' => 'Treatment', 'duration_min' => 'Minutes', 'price' => 'Price', 'gst_rate' => 'GST %', 'active' => 'Active'],
+                'search' => ['name'],
+                'fields' => [
+                    ['name', 'text', 'Treatment (e.g. Swedish massage 60 min)', 'required' => true],
+                    ['duration_min', 'number', 'Duration in minutes', 'required' => true, 'default' => 60],
+                    ['price', 'number', 'Price (before GST)', 'required' => true],
+                    ['gst_rate', 'number', 'GST %', 'default' => 18],
                     ['active', 'checkbox', 'Active', 'default' => true],
                 ],
             ],

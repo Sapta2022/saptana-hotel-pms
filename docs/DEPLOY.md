@@ -41,5 +41,6 @@
 - The seeded plan prices (Starter 2,999, Standard 4,999, Premium 7,999) are placeholders.
 - One app timezone for all hotels.
 - iCal suits hotels with a few rooms per room type. It does not carry room counts.
-- PDF invoices need `composer require barryvdh/laravel-dompdf`. Until then, use the print view.
+- PDFs (guest invoice, banquet quote and invoice, supplier statement, purchase order) come from a small built-in writer: plain A4 layout, standard fonts, rupee shown as "Rs.". Use the print view if you want the full branded layout.
+- Banquet menus are a per-plate rate, not a costed menu. Spa has no packages, memberships or product sales. Supplier payments do not post to Tally or reconcile with a bank statement. Recipe cost uses each item's last purchase cost, not a weighted average.
 - Printer hardware is not driven; use the browser print dialog.

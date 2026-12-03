@@ -21,6 +21,8 @@
         'Rooms & services' => [['housekeeping','admin.housekeeping.index','Housekeeping'],['maintenance','admin.maintenance.index','Maintenance'],['laundry','admin.laundry.index','Laundry'],['housekeeping','admin.lostfound.index','Lost & found'],['services','admin.services.index','Room charges']],
         'Restaurant' => [['pos','admin.pos.index','Orders & tables'],['pos','admin.pos.kitchen','Kitchen screen'],['pos','admin.pos.menu','Menu availability']],
         'Store & purchase' => [['inventory','admin.stock.index','Stock'],['requisitions','admin.requests.index','Stock requests'],['purchase','admin.purchase.index','Purchase orders'],['purchase','admin.resource.index','Suppliers',['suppliers']],['inventory','admin.resource.index','Stock items (add / edit)',['stock-items']]],
+        'Events & spa' => [['banquet','admin.banquet.index','Banquets & events'],['banquet','admin.resource.index','Banquet halls',['banquet-halls']],['spa','admin.spa.index','Spa schedule'],['spa','admin.resource.index','Spa treatments',['spa-treatments']]],
+        'Payables & costing' => [['payables','admin.payables.index','Supplier payments'],['recipes','admin.recipes.index','Recipe costing']],
         'Revenue' => [['rates','admin.rates.index','Rates & plans'],['distribution','admin.channels.index','OTA & channels'],['messages','admin.messages.index','Messages']],
         'People' => [['departments','admin.departments.index','Departments & logins'],['hr','admin.hr.index','Staff & HR'],['hr','admin.hr.roster','Roster'],['hr','admin.hr.attendance','Attendance'],['hr','admin.hr.leave','Leave'],['payroll','admin.payroll.index','Payroll']],
         'Setup' => [['setup','admin.setup.index','Hotel setup'],['setup','admin.checklist.index','Go-live checklist']],

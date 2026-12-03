@@ -26,6 +26,7 @@ Route::post('/pay/{reference}/demo', [\App\Http\Controllers\PaymentController::c
 Route::post('/pay/{reference}/hotel', [\App\Http\Controllers\PaymentController::class, 'payAtHotel'])->name('pay.hotel');
 Route::post('/webhooks/razorpay', [\App\Http\Controllers\PaymentController::class, 'webhook'])->name('webhooks.razorpay');
 Route::get('/invoice/{invoice}/view', [Admin\BillingController::class, 'publicInvoice'])->middleware('signed')->name('invoice.public');
+Route::get('/invoice/{invoice}/pdf', [Admin\PdfController::class, 'publicInvoice'])->middleware('signed')->name('invoice.public.pdf');
 // Channel endpoints: an iCal calendar per room type, and a booking webhook (the token in the link is the password)
 Route::get('/ical/{token}.ics', [\App\Http\Controllers\DistributionController::class, 'ical'])->where('token', '[A-Za-z0-9]+')->name('ical.export');
 Route::post('/webhooks/channel/{token}', [\App\Http\Controllers\DistributionController::class, 'webhook'])->where('token', '[A-Za-z0-9]+')->name('webhooks.channel');

@@ -23,6 +23,8 @@ class Departments
         ['Accounts', 'accountant', 'Billing, cash shifts, night audit, reports, expenses, payroll'],
         ['HR & Admin', 'hr', 'Staff records, roster, attendance, leave, payroll, staff logins'],
         ['Store & Purchase', 'store', 'Stock, suppliers, purchase orders, issuing items to departments'],
+        ['Spa & Wellness', 'spa', 'Treatments, therapist schedule, spa bills'],
+        ['Banquets & Events', 'banquet', 'Halls, event bookings, quotes, advances and event invoices'],
     ];
 
     /** Short sentence shown on each department's card. */

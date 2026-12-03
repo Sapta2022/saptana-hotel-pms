@@ -6,7 +6,8 @@
     <div class="topbar no-print">
         <h1>Invoice {{ $inv->number }} <span class="badge b-{{ $inv->status }}">{{ $inv->status }}</span></h1>
         <div>
-            <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+            <button class="btn" onclick="window.print()">Print</button>
+            <a class="btn ghost" href="{{ $signed ? route('admin.invoice.pdf', $inv) : \Illuminate\Support\Facades\URL::signedRoute('invoice.public.pdf', $inv) }}" target="_blank">Download PDF</a>
             @if ($signed)<a class="btn ghost" href="{{ $signed }}" target="_blank">Guest link</a>@endif
         </div>
     </div>

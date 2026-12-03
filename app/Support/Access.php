@@ -11,10 +11,10 @@ class Access
     public const FRONT = ['manager', 'front_desk'];
 
     /** Every department login except the owner and the general staff profile. */
-    public const DEPARTMENTS = ['front_desk', 'housekeeping', 'waiter', 'kitchen', 'laundry', 'maintenance', 'accountant', 'hr', 'store'];
+    public const DEPARTMENTS = ['front_desk', 'housekeeping', 'waiter', 'kitchen', 'laundry', 'maintenance', 'accountant', 'hr', 'store', 'spa', 'banquet'];
 
     public const MODULES = [
-        'dashboard' => ['label' => 'Dashboard', 'roles' => ['manager', 'front_desk', 'housekeeping', 'waiter', 'kitchen', 'laundry', 'maintenance', 'accountant', 'hr', 'store', 'staff']],
+        'dashboard' => ['label' => 'Dashboard', 'roles' => ['manager', 'front_desk', 'housekeeping', 'waiter', 'kitchen', 'laundry', 'maintenance', 'accountant', 'hr', 'store', 'spa', 'banquet', 'staff']],
         'reservations' => ['label' => 'Reservations', 'roles' => ['manager', 'front_desk']],
         'roomchart' => ['label' => 'Room chart', 'roles' => ['manager', 'front_desk', 'housekeeping']],
         'guests' => ['label' => 'Guests', 'roles' => ['manager', 'front_desk']],
@@ -28,7 +28,11 @@ class Access
         'laundry' => ['label' => 'Laundry', 'roles' => ['manager', 'front_desk', 'housekeeping', 'laundry']],
         'inventory' => ['label' => 'Store & stock', 'roles' => ['manager', 'store', 'accountant']],
         'purchase' => ['label' => 'Purchase', 'roles' => ['manager', 'store', 'accountant']],
-        'requisitions' => ['label' => 'Stock requests', 'roles' => ['manager', 'store', 'front_desk', 'housekeeping', 'waiter', 'kitchen', 'laundry', 'maintenance', 'accountant', 'hr']],
+        'requisitions' => ['label' => 'Stock requests', 'roles' => ['manager', 'store', 'front_desk', 'housekeeping', 'waiter', 'kitchen', 'laundry', 'maintenance', 'accountant', 'hr', 'spa', 'banquet']],
+        'banquet' => ['label' => 'Banquets & events', 'roles' => ['manager', 'front_desk', 'banquet', 'accountant']],
+        'spa' => ['label' => 'Spa & wellness', 'roles' => ['manager', 'front_desk', 'spa']],
+        'payables' => ['label' => 'Supplier payments', 'roles' => ['manager', 'accountant', 'store']],
+        'recipes' => ['label' => 'Recipe costing', 'roles' => ['manager', 'kitchen', 'store', 'accountant']],
         'expenses' => ['label' => 'Expenses', 'roles' => ['manager', 'accountant']],
         'rates' => ['label' => 'Rates & offers', 'roles' => ['manager']],
         'distribution' => ['label' => 'OTA & channels', 'roles' => ['manager']],

@@ -70,12 +70,21 @@ return [
         'accountant' => 'Accountant',
         'hr' => 'HR & admin',
         'store' => 'Store & purchase',
+        'spa' => 'Spa & wellness',
+        'banquet' => 'Banquets & events',
         'staff' => 'General staff',
     ],
 
     // Categories used for stock items and expenses.
     'stock_categories' => ['housekeeping' => 'Housekeeping supplies', 'kitchen' => 'Kitchen and food', 'laundry' => 'Laundry supplies', 'maintenance' => 'Maintenance and spares', 'general' => 'General'],
-    'expense_categories' => ['petty_cash' => 'Petty cash', 'repairs' => 'Repairs', 'utilities' => 'Electricity, water, gas', 'supplies' => 'Supplies', 'salary_advance' => 'Salary advance', 'transport' => 'Transport', 'marketing' => 'Marketing', 'other' => 'Other'],
+    'expense_categories' => ['petty_cash' => 'Petty cash', 'repairs' => 'Repairs', 'utilities' => 'Electricity, water, gas', 'supplies' => 'Supplies', 'vendor' => 'Supplier payments', 'salary_advance' => 'Salary advance', 'transport' => 'Transport', 'marketing' => 'Marketing', 'other' => 'Other'],
     'laundry_services' => ['regular' => 'Regular (next day)', 'express' => 'Express (same day)'],
     'laundry_express_percent' => 50, // extra charged on express service
+
+    // Banquets, spa, vendor bills
+    'banquet_types' => ['wedding' => 'Wedding', 'reception' => 'Reception', 'birthday' => 'Birthday / anniversary', 'corporate' => 'Corporate / conference', 'party' => 'Party', 'other' => 'Other'],
+    'banquet_gst' => ['hall' => 18, 'food' => 18],
+    'banquet_prefix' => 'BQ',
+    'payment_methods' => ['cash' => 'Cash', 'upi' => 'UPI', 'card' => 'Card', 'bank' => 'Bank transfer', 'cheque' => 'Cheque'],
+    'default_credit_days' => 30,
 ];

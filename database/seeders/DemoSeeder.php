@@ -112,7 +112,7 @@ class DemoSeeder extends Seeder
         }
 
         // Later phases add their own sample data.
-        foreach (['Phase2Seeder', 'Phase3Seeder', 'Phase4Seeder', 'Phase5Seeder', 'Phase6Seeder', 'Phase7Seeder', 'Phase8Seeder', 'Phase9Seeder', 'Phase10Seeder'] as $class) {
+        foreach (['Phase2Seeder', 'Phase3Seeder', 'Phase4Seeder', 'Phase5Seeder', 'Phase6Seeder', 'Phase7Seeder', 'Phase8Seeder', 'Phase9Seeder', 'Phase10Seeder', 'Phase11Seeder'] as $class) {
             $fq = 'Database\\Seeders\\'.$class;
             if (class_exists($fq)) {
                 $this->call($fq);
