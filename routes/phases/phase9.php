@@ -8,15 +8,16 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('role:owner')->prefix('chain')->name('chain.')->group(function () {
     Route::get('/', [Admin\ChainController::class, 'index'])->name('index');
     Route::post('/multi', [Admin\ChainController::class, 'multi'])->name('multi');
+    Route::post('/selling', [Admin\ChainController::class, 'selling'])->name('selling');
     Route::post('/hotels', [Admin\ChainController::class, 'store'])->name('store');
     Route::get('/hotels/{hotel}', [Admin\ChainController::class, 'hotel'])->name('hotel');
     Route::put('/hotels/{hotel}', [Admin\ChainController::class, 'update'])->name('update');
-    Route::post('/hotels/{hotel}/subscription', [Admin\ChainController::class, 'saveSubscription'])->name('subscription');
+    Route::middleware(\App\Http\Middleware\SellingOn::class)->post('/hotels/{hotel}/subscription', [Admin\ChainController::class, 'saveSubscription'])->name('subscription');
     Route::post('/hotels/{hotel}/toggle', [Admin\ChainController::class, 'toggle'])->name('toggle');
-    Route::post('/hotels/{hotel}/invoice', [Admin\ChainController::class, 'invoice'])->name('invoice');
-    Route::get('/invoices.csv', [Admin\ChainController::class, 'invoicesCsv'])->name('invoices.csv');
-    Route::get('/invoices/{invoice}', [Admin\ChainController::class, 'showInvoice'])->name('invoices.show');
-    Route::post('/invoices/{invoice}/pay', [Admin\ChainController::class, 'pay'])->name('invoices.pay');
+    Route::middleware(\App\Http\Middleware\SellingOn::class)->post('/hotels/{hotel}/invoice', [Admin\ChainController::class, 'invoice'])->name('invoice');
+    Route::middleware(\App\Http\Middleware\SellingOn::class)->get('/invoices.csv', [Admin\ChainController::class, 'invoicesCsv'])->name('invoices.csv');
+    Route::middleware(\App\Http\Middleware\SellingOn::class)->get('/invoices/{invoice}', [Admin\ChainController::class, 'showInvoice'])->name('invoices.show');
+    Route::middleware(\App\Http\Middleware\SellingOn::class)->post('/invoices/{invoice}/pay', [Admin\ChainController::class, 'pay'])->name('invoices.pay');
 });
 
 Route::middleware('role:'.Access::roles('reports'))->prefix('tally')->name('tally.')->group(function () {

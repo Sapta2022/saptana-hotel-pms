@@ -28,4 +28,10 @@ class AppSettings
     {
         return self::get('multi_hotel') === '1' || Hotel::query()->count() > 1;
     }
+
+    /** True only when the owner chose to sell this system by subscription (plans, per-hotel limits, billing). Off by default: every feature is on. */
+    public static function sellPlans(): bool
+    {
+        return self::get('sell_plans') === '1';
+    }
 }

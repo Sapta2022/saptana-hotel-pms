@@ -49,10 +49,18 @@ class ChainController extends Controller
         $c = collect($rows);
 
         return view('admin.chain.index', [
-            'multi' => AppSettings::multiHotel(), 'rows' => $rows, 'plans' => SubscriptionPlan::query()->where('active', true)->orderBy('monthly_price')->get(),
+            'multi' => AppSettings::multiHotel(), 'sell' => AppSettings::sellPlans(), 'rows' => $rows, 'plans' => SubscriptionPlan::query()->where('active', true)->orderBy('monthly_price')->get(),
             'totals' => ['rooms' => $c->sum('rooms'), 'occupied' => $c->sum(fn ($r) => $r['day']['rooms_occupied']), 'available' => $c->sum(fn ($r) => $r['day']['rooms_available']),
                 'today' => $c->sum(fn ($r) => $r['day']['total_revenue']), 'mtd' => $c->sum('mtd'), 'due' => $c->sum('due')],
         ]);
+    }
+
+    /** The owner switches subscription selling (plans, limits, billing) on or off. Off by default. */
+    public function selling(Request $r)
+    {
+        AppSettings::set('sell_plans', $r->boolean('on') ? '1' : '0');
+
+        return redirect()->route('admin.chain.index')->with('ok', $r->boolean('on') ? 'Plans and subscription billing are on.' : 'Plans and subscription billing are off. Every feature is on for every hotel.');
     }
 
     /** The owner switches "I run more than one hotel" on (or back off while there is still only one hotel). */

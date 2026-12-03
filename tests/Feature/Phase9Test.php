@@ -35,7 +35,9 @@ class Phase9Test extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(DemoSeeder::class); // hotel 1 (demo, Premium trial) and hotel 2 (Siliguri, Starter plan)
+        $this->seed(DemoSeeder::class);
+        \App\Support\AppSettings::set('sell_plans', '1'); // these tests cover the optional subscription features
+        // hotel 1 (demo, Premium trial) and hotel 2 (Siliguri, Starter plan)
         $this->two = Hotel::where('slug', 'saptana-residency-siliguri')->firstOrFail();
         Tenant::set(1);
     }
@@ -494,5 +496,20 @@ class Phase9Test extends TestCase
     {
         $this->artisan('hotel:nightly')->expectsOutputToContain('Saptana Residency Siliguri')->assertSuccessful();
         $this->artisan('hotel:sync-ical')->expectsOutputToContain('Saptana Residency Siliguri')->assertSuccessful();
+    }
+
+    public function test_plans_and_billing_are_off_by_default_and_every_feature_is_on(): void
+    {
+        \App\Support\AppSettings::set('sell_plans', '0');
+        $this->assertNull(Subscriptions::current($this->two->id));
+        $this->assertTrue(Subscriptions::moduleEnabled($this->two->id, 'pos')); // Siliguri is on the Starter plan, but limits are ignored
+        $this->assertNull(Subscriptions::roomLimitMessage());
+        $this->as('owner@example.com')->get('/admin/chain')->assertOk()->assertDontSee('Subscription due')->assertDontSee('Invoices (CSV)')->assertSee('I sell this system as a monthly subscription');
+        $this->get('/admin/chain/hotels/'.$this->two->id)->assertOk()->assertDontSee('Extra modules on top of the plan')->assertSee('Go-live checklist');
+        $this->get('/admin/r/subscription-plans')->assertNotFound();
+        $this->get('/admin/chain/invoices.csv')->assertNotFound();
+        $this->post('/admin/chain/selling', ['on' => 1])->assertRedirect();
+        $this->get('/admin/r/subscription-plans')->assertOk();
+        $this->get('/admin/chain')->assertSee('Subscription due');
     }
 }

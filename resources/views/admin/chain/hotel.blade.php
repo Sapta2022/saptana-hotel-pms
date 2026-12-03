@@ -15,6 +15,7 @@
     <div class="field"><label>Website domain</label><input name="domain" value="{{ old('domain', $hotel->domain) }}"></div>
     <div><button class="btn" type="submit">Save details</button> @if($hotel->active)<a class="btn ghost" href="{{ route('admin.departments.index') }}" title="Open this hotel first with the switcher">Departments &amp; logins</a>@endif</div>
 </form></div>
+@if (\App\Support\AppSettings::sellPlans())
 <div class="grid g2">
 <div class="card">
 <h3>Subscription</h3>
@@ -51,6 +52,7 @@
 </tbody></table></div>
 <p class="muted small">GST of {{ config('hotel.saas_gst') }}% is added (confirm with your CA). Payment is taken outside the system; mark it paid here.</p>
 </div></div>
+@endif
 <h3>Go-live checklist</h3>
 <div class="card">@foreach ($tasks as $t)<div>{{ $t->done ? '☑' : '☐' }} {{ $t->title }}</div>@endforeach</div>
 @endsection

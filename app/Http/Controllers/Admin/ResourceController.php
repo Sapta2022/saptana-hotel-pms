@@ -17,6 +17,7 @@ class ResourceController extends Controller
     {
         $def = Resources::get($key);
         abort_unless($def, 404);
+        abort_if($key === 'subscription-plans' && ! \App\Support\AppSettings::sellPlans(), 404);
         abort_unless(Access::allows(auth()->user(), $def['module']), 403);
         $def['key'] = $key;
 

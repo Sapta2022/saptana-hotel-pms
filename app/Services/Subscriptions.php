@@ -31,6 +31,9 @@ class Subscriptions
 
     public static function current(?int $hotelId = null): ?HotelSubscription
     {
+        if (! \App\Support\AppSettings::sellPlans()) {
+            return null; // not selling by subscription: no plan, no limits, everything on
+        }
         $hotelId ??= Tenant::id();
 
         return $hotelId ? HotelSubscription::query()->with('plan')->where('hotel_id', $hotelId)->latest('id')->first() : null;
