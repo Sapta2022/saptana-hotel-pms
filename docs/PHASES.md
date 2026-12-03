@@ -11,6 +11,7 @@
 | 7 | Roster, leave, attendance with location check, payroll CSV | Done, tested |
 | 8 | Rate plans (member, corporate, non-refundable, meals), packages, rate calendar, group blocks (hold, pickup, release, convert), iCal import and export, channel-manager link (demo mode, custom HTTP, booking webhook, sync log) | Done, tested |
 | 9 | Chain dashboard, add-hotel setup, subscriptions and plan limits (bookkeeping only), subscription invoices, Tally XML/CSV export, go-live checklist, cross-hotel isolation tests | Done, tested (Tally not tried on live Tally) |
+| 10 | Departments (Front Office, Housekeeping, Restaurant, Kitchen, Laundry, Maintenance, Accounts, HR, Store, Management) with any number of users each and a department head; a workspace home per department; Laundry (guest, outside customer, hotel linen); Store and stock with movement history; suppliers and purchase orders; stock requests from departments; expenses; Hotels page to add and manage several hotels; users with access to more than one hotel | Done, tested |
 
 Live keys needed only for: WhatsApp, a real channel manager, Razorpay live, phone push.
 Those are built as demo/log modes with the admin screens in place.

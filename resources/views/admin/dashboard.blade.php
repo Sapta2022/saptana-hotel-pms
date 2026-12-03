@@ -4,6 +4,13 @@
 <div class="topbar"><h1>Today, {{ now()->format('D d M Y') }}</h1>
     @if (\App\Support\Access::allows(auth()->user(), 'reservations'))<a class="btn" href="{{ route('admin.reservations.create') }}">+ New booking</a>@endif</div>
 <div class="stats">@foreach ($stats as $k => $v)<div class="stat"><b>{{ $v }}</b><span>{{ $k }}</span></div>@endforeach</div>
+@if (!empty($glance))
+<div class="card" style="margin-bottom:16px"><h3>Departments at a glance</h3>
+<div class="grid g4">@foreach ($glance as $g)
+    <a href="{{ $g['url'] }}" class="kcard" style="text-decoration:none;color:inherit;display:block"><b>{{ $g['name'] }}</b><br><span>{{ $g['headline'] }}</span><br><span class="small muted">{{ $g['users'] }} user(s) &middot; open workspace</span></a>
+@endforeach</div>
+<p class="muted small">Each department has its own workspace and logins. <a href="{{ route('admin.departments.index') }}">Manage departments and users</a></p></div>
+@endif
 <div class="grid g2">
     <div class="card"><h3>Arrivals today</h3>
         @forelse ($arrivals as $r)

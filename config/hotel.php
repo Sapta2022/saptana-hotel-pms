@@ -57,14 +57,25 @@ return [
     // Business day starts at this hour for night audit purposes (informational).
     'invoice_prefix' => 'INV',
 
+    // Access profiles. A department gives its users one of these.
     'roles' => [
         'owner' => 'Owner',
         'manager' => 'Manager',
         'front_desk' => 'Front desk',
         'housekeeping' => 'Housekeeping',
-        'kitchen' => 'Kitchen / restaurant',
+        'waiter' => 'Waiter / restaurant',
+        'kitchen' => 'Kitchen',
+        'laundry' => 'Laundry',
         'maintenance' => 'Maintenance',
         'accountant' => 'Accountant',
-        'staff' => 'Staff',
+        'hr' => 'HR & admin',
+        'store' => 'Store & purchase',
+        'staff' => 'General staff',
     ],
+
+    // Categories used for stock items and expenses.
+    'stock_categories' => ['housekeeping' => 'Housekeeping supplies', 'kitchen' => 'Kitchen and food', 'laundry' => 'Laundry supplies', 'maintenance' => 'Maintenance and spares', 'general' => 'General'],
+    'expense_categories' => ['petty_cash' => 'Petty cash', 'repairs' => 'Repairs', 'utilities' => 'Electricity, water, gas', 'supplies' => 'Supplies', 'salary_advance' => 'Salary advance', 'transport' => 'Transport', 'marketing' => 'Marketing', 'other' => 'Other'],
+    'laundry_services' => ['regular' => 'Regular (next day)', 'express' => 'Express (same day)'],
+    'laundry_express_percent' => 50, // extra charged on express service
 ];

@@ -9,6 +9,7 @@ Route::middleware('role:owner')->prefix('chain')->name('chain.')->group(function
     Route::get('/', [Admin\ChainController::class, 'index'])->name('index');
     Route::post('/hotels', [Admin\ChainController::class, 'store'])->name('store');
     Route::get('/hotels/{hotel}', [Admin\ChainController::class, 'hotel'])->name('hotel');
+    Route::put('/hotels/{hotel}', [Admin\ChainController::class, 'update'])->name('update');
     Route::post('/hotels/{hotel}/subscription', [Admin\ChainController::class, 'saveSubscription'])->name('subscription');
     Route::post('/hotels/{hotel}/toggle', [Admin\ChainController::class, 'toggle'])->name('toggle');
     Route::post('/hotels/{hotel}/invoice', [Admin\ChainController::class, 'invoice'])->name('invoice');

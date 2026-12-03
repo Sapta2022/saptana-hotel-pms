@@ -40,7 +40,7 @@ class ChainController extends Controller
                 return [
                     'hotel' => $h, 'rooms' => Room::query()->where('active', true)->count(), 'day' => $day, 'mtd' => round($mtd, 2), 'received' => round($received, 2),
                     'arriving' => Reservation::query()->where('status', 'confirmed')->where('check_in', today()->toDateString())->count(),
-                    'sub' => $sub, 'due' => (float) SubscriptionInvoice::query()->where('hotel_id', $h->id)->where('status', 'due')->get()->sum(fn ($i) => Subscriptions::total($i)),
+                    'staff' => User::query()->where('hotel_id', $h->id)->where('role', '!=', 'owner')->count(), 'sub' => $sub, 'due' => (float) SubscriptionInvoice::query()->where('hotel_id', $h->id)->where('status', 'due')->get()->sum(fn ($i) => Subscriptions::total($i)),
                     'onboarding' => Onboarding::progress(),
                 ];
             });
@@ -78,6 +78,18 @@ class ChainController extends Controller
             'hotel' => $hotel, 'sub' => Subscriptions::current($hotel->id), 'plans' => SubscriptionPlan::query()->orderBy('monthly_price')->get(),
             'invoices' => SubscriptionInvoice::query()->where('hotel_id', $hotel->id)->orderByDesc('id')->get(),
         ]);
+    }
+
+    public function update(Request $r, Hotel $hotel)
+    {
+        $d = $r->validate([
+            'name' => 'required|string|max:120', 'city' => 'nullable|string|max:80', 'state' => 'nullable|string|max:80', 'address' => 'nullable|string|max:200', 'phone' => 'nullable|string|max:30',
+            'email' => 'nullable|email|max:120', 'gstin' => 'nullable|string|max:20', 'domain' => 'nullable|string|max:120|unique:hotels,domain,'.$hotel->id,
+        ]);
+        $d['domain'] = ($d['domain'] ?? null) ?: null;
+        $hotel->update($d);
+
+        return back()->with('ok', 'Hotel details saved.');
     }
 
     public function saveSubscription(Request $r, Hotel $hotel)

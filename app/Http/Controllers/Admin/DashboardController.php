@@ -12,6 +12,11 @@ class DashboardController extends Controller
 {
     public function index()
     {
+        // Department staff land on their own workspace; the owner, managers and front desk keep the hotel-wide dashboard.
+        $role = auth()->user()->role;
+        if (! in_array($role, ['owner', 'manager', 'front_desk'], true)) {
+            return redirect()->route('admin.portal', $role);
+        }
         $today = today()->toDateString();
         $rooms = Room::query()->where('active', true)->count();
         $inHouse = Reservation::query()->where('status', 'checked_in')->count();
@@ -33,6 +38,8 @@ class DashboardController extends Controller
             ->where(fn ($q) => $q->whereNull('role')->orWhere('role', auth()->user()->role))
             ->latest()->limit(8)->get();
 
-        return view('admin.dashboard', compact('stats', 'arrivals', 'departures', 'pending', 'alerts'));
+        $glance = auth()->user()->hasRole('manager') ? \App\Support\Portal::glance() : [];
+
+        return view('admin.dashboard', compact('stats', 'arrivals', 'departures', 'pending', 'alerts', 'glance'));
     }
 }

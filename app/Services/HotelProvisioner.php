@@ -38,6 +38,7 @@ class HotelProvisioner
 
         $manager = Tenant::as($hotel->id, function () use ($hotel, $d, $password) {
             $manager = User::create(['name' => $d['manager_name'], 'email' => $d['manager_email'], 'password' => $password, 'role' => 'manager', 'hotel_id' => $hotel->id]);
+            \App\Support\Departments::seed($hotel->id);
             Messenger::seedDefaults($hotel);
             HousekeepingService::seedDefaults();
             Phase6Seeder::menu();

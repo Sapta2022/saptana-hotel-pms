@@ -22,12 +22,18 @@ class User extends Authenticatable
             'joined_on' => 'date:Y-m-d',
             'monthly_salary' => 'decimal:2',
             'last_login_at' => 'datetime',
+            'is_head' => 'boolean',
         ];
     }
 
     public function hotel()
     {
         return $this->belongsTo(Hotel::class);
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
     }
 
     /** Hotels an owner or chain manager can switch between. */

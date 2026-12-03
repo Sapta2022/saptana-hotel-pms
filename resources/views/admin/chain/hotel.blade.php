@@ -3,6 +3,18 @@
 @section('content')
 <div class="topbar"><h1>{{ $hotel->name }}</h1><a class="btn ghost" href="{{ route('admin.chain.index') }}">All hotels</a></div>
 <p class="muted">{{ $hotel->city }}{{ $hotel->state ? ', '.$hotel->state : '' }} &middot; {{ $rooms }} room(s) &middot; {{ $users }} login(s) &middot; {{ $hotel->domain ?: 'default domain' }} &middot; go-live {{ $progress['percent'] }}% ({{ $progress['done'] }} of {{ $progress['total'] }})</p>
+<div class="card" style="margin-bottom:14px"><h3>Hotel details</h3>
+<form method="post" action="{{ route('admin.chain.update', $hotel) }}" class="grid g3">@csrf @method('PUT')
+    <div class="field"><label>Hotel name *</label><input name="name" value="{{ old('name', $hotel->name) }}" required></div>
+    <div class="field"><label>Address</label><input name="address" value="{{ old('address', $hotel->address) }}"></div>
+    <div class="field"><label>City</label><input name="city" value="{{ old('city', $hotel->city) }}"></div>
+    <div class="field"><label>State</label><input name="state" value="{{ old('state', $hotel->state) }}"></div>
+    <div class="field"><label>Phone</label><input name="phone" value="{{ old('phone', $hotel->phone) }}"></div>
+    <div class="field"><label>Email</label><input type="email" name="email" value="{{ old('email', $hotel->email) }}"></div>
+    <div class="field"><label>GSTIN</label><input name="gstin" value="{{ old('gstin', $hotel->gstin) }}"></div>
+    <div class="field"><label>Website domain</label><input name="domain" value="{{ old('domain', $hotel->domain) }}"></div>
+    <div><button class="btn" type="submit">Save details</button> @if($hotel->active)<a class="btn ghost" href="{{ route('admin.departments.index') }}" title="Open this hotel first with the switcher">Departments &amp; logins</a>@endif</div>
+</form></div>
 <div class="grid g2">
 <div class="card">
 <h3>Subscription</h3>

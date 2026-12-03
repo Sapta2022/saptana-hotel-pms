@@ -12,36 +12,53 @@
 <body>
 @php
     $u = auth()->user();
+    $accent = $u->isOwner() ? '#0f4c5c' : \App\Support\Portal::meta($u->role)[1];
+    $hotelCount = \App\Models\Hotel::query()->count();
+    // [module, route name, label, route params]
     $nav = [
-        'Daily' => [['dashboard','admin.dashboard','Dashboard'],['reservations','admin.reservations.index','Reservations'],['roomchart','admin.chart','Room chart'],['reservations','admin.formc.index','Form C (foreign guests)'],['guests','admin.guests.index','Guests']],
-        'Money' => [['billing','admin.billing.index','Billing & folios'],['billing','admin.cash.index','Cash shifts'],['billing','admin.company-accounts.index','Company accounts'],['audit','admin.audit.index','Night audit'],['reports','admin.reports.index','Reports'],['reports','admin.tally.index','Tally export']],
-        'Operations' => [['housekeeping','admin.housekeeping.index','Housekeeping'],['maintenance','admin.maintenance.index','Maintenance'],['housekeeping','admin.lostfound.index','Lost & found'],['pos','admin.pos.index','Restaurant orders'],['pos','admin.pos.kitchen','Kitchen screen'],['services','admin.services.index','Room charges'],['messages','admin.messages.index','Messages']],
-        'Revenue' => [['rates','admin.rates.index','Rates & plans'],['distribution','admin.channels.index','OTA & channels']],
-        'People' => [['hr','admin.hr.index','Staff & HR'],['hr','admin.hr.roster','Roster'],['hr','admin.hr.attendance','Attendance'],['hr','admin.hr.leave','Leave'],['payroll','admin.payroll.index','Payroll']],
-        'Setup' => [['setup','admin.setup.index','Hotel setup'],['setup','admin.checklist.index','Go-live checklist'],['chain','admin.chain.index','Chain & SaaS']],
+        'Daily' => [['dashboard','admin.dashboard','Home / dashboard'],['reservations','admin.reservations.index','Reservations'],['roomchart','admin.chart','Room chart'],['reservations','admin.formc.index','Form C (foreign guests)'],['guests','admin.guests.index','Guests']],
+        'Money' => [['billing','admin.billing.index','Billing & folios'],['billing','admin.cash.index','Cash shifts'],['billing','admin.company-accounts.index','Company accounts'],['audit','admin.audit.index','Night audit'],['expenses','admin.expenses.index','Expenses'],['reports','admin.reports.index','Reports'],['reports','admin.tally.index','Tally export']],
+        'Rooms & services' => [['housekeeping','admin.housekeeping.index','Housekeeping'],['maintenance','admin.maintenance.index','Maintenance'],['laundry','admin.laundry.index','Laundry'],['housekeeping','admin.lostfound.index','Lost & found'],['services','admin.services.index','Room charges']],
+        'Restaurant' => [['pos','admin.pos.index','Orders & tables'],['pos','admin.pos.kitchen','Kitchen screen'],['pos','admin.pos.menu','Menu availability']],
+        'Store & purchase' => [['inventory','admin.stock.index','Stock'],['requisitions','admin.requests.index','Stock requests'],['purchase','admin.purchase.index','Purchase orders'],['purchase','admin.resource.index','Suppliers',['suppliers']],['inventory','admin.resource.index','Stock items (add / edit)',['stock-items']]],
+        'Revenue' => [['rates','admin.rates.index','Rates & plans'],['distribution','admin.channels.index','OTA & channels'],['messages','admin.messages.index','Messages']],
+        'People' => [['departments','admin.departments.index','Departments & logins'],['hr','admin.hr.index','Staff & HR'],['hr','admin.hr.roster','Roster'],['hr','admin.hr.attendance','Attendance'],['hr','admin.hr.leave','Leave'],['payroll','admin.payroll.index','Payroll']],
+        'Setup' => [['setup','admin.setup.index','Hotel setup'],['setup','admin.checklist.index','Go-live checklist']],
     ];
+    $isHead = $u->is_head && ! \App\Support\Access::allows($u, 'departments');
+    $here = url()->current();
+    $meta = \App\Support\Portal::meta($u->isOwner() ? 'manager' : $u->role);
 @endphp
+<style>:root{--brand:{{ $accent }}}.side .logo small{display:block;font-weight:500;font-size:.72rem;color:#9fb0c8;margin-top:2px}.side .logo{border-bottom:3px solid {{ $accent }}}</style>
 <div class="app">
 <aside class="side">
-    <div class="logo">{{ $currentHotel?->name ?? 'Hotel' }}</div>
+    <div class="logo">{{ $currentHotel?->name ?? 'Hotel' }}<small>{{ $u->isOwner() ? 'Owner - all hotels, all departments' : $meta[0] }}</small></div>
+    @if ($u->isOwner())
+        <div class="grp">Hotels @if($hotelCount > 1)({{ $hotelCount }})@endif</div>
+        <a href="{{ route('admin.chain.index') }}" class="{{ request()->routeIs('admin.chain.*') ? 'on' : '' }}">{{ $hotelCount > 1 ? 'All hotels & compare' : 'My hotel' }}</a>
+        <a href="{{ route('admin.chain.index') }}#new">+ Add another hotel</a>
+    @endif
+    @if (! $u->isOwner())<a href="{{ route('admin.portal', $u->role) }}" class="{{ request()->routeIs('admin.portal') ? 'on' : '' }}">My workspace</a>@endif
     @foreach ($nav as $group => $items)
         @php $shown = collect($items)->filter(fn($i) => \App\Support\Access::allows($u, $i[0]) && \Illuminate\Support\Facades\Route::has($i[1])); @endphp
         @if ($shown->count())
             <div class="grp">{{ $group }}</div>
             @foreach ($shown as $i)
-                <a href="{{ route($i[1]) }}" class="{{ request()->routeIs($i[1].'*') ? 'on' : '' }}">{{ $i[2] }}</a>
+                @php $href = route($i[1], $i[3] ?? []); @endphp
+                <a href="{{ $href }}" class="{{ empty($i[3]) ? (request()->routeIs($i[1].'*') ? 'on' : '') : ($here === $href ? 'on' : '') }}">{{ $i[2] }}</a>
             @endforeach
         @endif
     @endforeach
+    @if ($isHead)<div class="grp">My team</div><a href="{{ route('admin.departments.index') }}">Add / edit my team</a>@endif
     <div class="grp">Account</div>
-    <a href="{{ route('staff.app') }}">Staff app</a>
+    <a href="{{ route('staff.app') }}">Staff app (phone)</a>
     <a href="{{ route('home') }}" target="_blank">View website</a>
     <form method="post" action="{{ route('logout') }}">@csrf<a href="#" onclick="this.closest('form').submit();return false">Sign out</a></form>
 </aside>
 <main class="main">
     <div class="topbar">
         <div class="muted small">{{ $u->name }} &middot; {{ $u->roleLabel() }}</div>
-        @php $switch = $u->isOwner() || count($u->accessibleHotelIds()) > 1; @endphp
+        @php $switch = ($u->isOwner() && $hotelCount > 1) || count($u->accessibleHotelIds()) > 1; @endphp
         @if ($switch)
             <form method="post" action="{{ route('admin.switch') }}">@csrf
                 <select name="hotel_id" onchange="this.form.submit()">

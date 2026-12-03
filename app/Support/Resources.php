@@ -28,7 +28,7 @@ class Resources
     public static function all(): array
     {
         $roomTypes = fn () => RoomType::query()->orderBy('sort')->pluck('name', 'id')->all();
-        $roles = fn () => collect(config('hotel.roles'))->except('owner')->all();
+        $roles = fn () => collect(config('hotel.roles'))->except(auth()->user()?->hasRole('manager') ? ['owner'] : ['owner', 'manager'])->all();
 
         return array_merge([
             'room-types' => [
@@ -180,11 +180,12 @@ class Resources
                     ['designation', 'text', 'Designation'],
                     ['joined_on', 'date', 'Joined on'],
                     ['monthly_salary', 'number', 'Monthly salary (gross)', 'help' => 'Used for the payroll sheet. Only managers and accounts can see it.'],
-                    ['role', 'select', 'Role', 'required' => true, 'options' => $roles],
+                    ['role', 'select', 'Access (role)', 'required' => true, 'options' => $roles, 'help' => 'Better: add people from Departments, which sets this for you.'],
+                    ['department_id', 'select', 'Department', 'options' => fn () => \App\Models\Department::query()->orderBy('sort')->pluck('name', 'id')->all(), 'nullable' => true],
                     ['password', 'password', 'Password (leave blank to keep)', 'help' => 'At least 8 characters'],
                     ['active', 'checkbox', 'Can sign in', 'default' => true],
                 ],
             ],
-        ], PhaseResources::all());
+        ], PhaseResources::all(), ErpResources::all());
     }
 }
