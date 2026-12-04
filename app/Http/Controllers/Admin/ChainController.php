@@ -40,6 +40,7 @@ class ChainController extends Controller
 
                 return [
                     'hotel' => $h, 'rooms' => Room::query()->where('active', true)->count(), 'day' => $day, 'mtd' => round($mtd, 2), 'received' => round($received, 2),
+                    'inhouse' => Reservation::query()->where('status', 'checked_in')->count(),
                     'arriving' => Reservation::query()->where('status', 'confirmed')->where('check_in', today()->toDateString())->count(),
                     'staff' => User::query()->where('hotel_id', $h->id)->where('role', '!=', 'owner')->count(), 'sub' => $sub, 'due' => (float) SubscriptionInvoice::query()->where('hotel_id', $h->id)->where('status', 'due')->get()->sum(fn ($i) => Subscriptions::total($i)),
                     'onboarding' => Onboarding::progress(),
@@ -50,7 +51,7 @@ class ChainController extends Controller
 
         return view('admin.chain.index', [
             'multi' => AppSettings::multiHotel(), 'sell' => AppSettings::sellPlans(), 'rows' => $rows, 'plans' => SubscriptionPlan::query()->where('active', true)->orderBy('monthly_price')->get(),
-            'totals' => ['rooms' => $c->sum('rooms'), 'occupied' => $c->sum(fn ($r) => $r['day']['rooms_occupied']), 'available' => $c->sum(fn ($r) => $r['day']['rooms_available']),
+            'totals' => ['rooms' => $c->sum('rooms'), 'occupied' => $c->sum('inhouse'), 'available' => $c->sum(fn ($r) => $r['day']['rooms_available']),
                 'today' => $c->sum(fn ($r) => $r['day']['total_revenue']), 'mtd' => $c->sum('mtd'), 'due' => $c->sum('due')],
         ]);
     }

@@ -30,7 +30,7 @@
 @php $h = $r['hotel']; $d = $r['day']; @endphp
 <tr @if(! $h->active) style="opacity:.55" @endif>
 <td><a href="{{ route('admin.chain.hotel', $h) }}"><b>{{ $h->name }}</b></a><br><span class="muted small">{{ $h->city }}{{ $h->active ? '' : ' - switched off' }}</span></td>
-<td>{{ $r['rooms'] }}</td><td>{{ $d['in_house'] }}</td><td>{{ $d['occupancy'] }}%</td><td>{{ $d['arrivals'] }} <span class="muted small">+{{ $r['arriving'] }} due</span></td><td>{{ $d['departures'] }}</td>
+<td>{{ $r['rooms'] }}</td><td>{{ $r['inhouse'] }}</td><td>{{ $r['rooms'] ? round($r['inhouse'] / $r['rooms'] * 100) : 0 }}%</td><td>{{ $d['arrivals'] }} <span class="muted small">+{{ $r['arriving'] }} due</span></td><td>{{ $d['departures'] }}</td>
 <td>&#8377;{{ number_format($d['total_revenue']) }}</td><td>&#8377;{{ number_format($r['mtd']) }}</td>
 @if ($sell)<td>{{ $r['sub']?->plan?->name ?? 'none' }}@if($r['sub'])<br><span class="muted small">{{ $r['sub']->status }}</span>@endif</td>@endif
 <td>{{ $r['onboarding']['percent'] }}%</td><td>{{ $r['staff'] }}</td>
