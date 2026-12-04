@@ -55,14 +55,6 @@ class ChainController extends Controller
         ]);
     }
 
-    /** The owner switches subscription selling (plans, limits, billing) on or off. Off by default. */
-    public function selling(Request $r)
-    {
-        AppSettings::set('sell_plans', $r->boolean('on') ? '1' : '0');
-
-        return redirect()->route('admin.chain.index')->with('ok', $r->boolean('on') ? 'Plans and subscription billing are on.' : 'Plans and subscription billing are off. Every feature is on for every hotel.');
-    }
-
     /** The owner switches "I run more than one hotel" on (or back off while there is still only one hotel). */
     public function multi(Request $r)
     {

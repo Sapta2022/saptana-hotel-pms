@@ -504,11 +504,11 @@ class Phase9Test extends TestCase
         $this->assertNull(Subscriptions::current($this->two->id));
         $this->assertTrue(Subscriptions::moduleEnabled($this->two->id, 'pos')); // Siliguri is on the Starter plan, but limits are ignored
         $this->assertNull(Subscriptions::roomLimitMessage());
-        $this->as('owner@example.com')->get('/admin/chain')->assertOk()->assertDontSee('Subscription due')->assertDontSee('Invoices (CSV)')->assertSee('I sell this system as a monthly subscription');
+        $this->as('owner@example.com')->get('/admin/chain')->assertOk()->assertDontSee('Subscription due')->assertDontSee('Invoices (CSV)');
         $this->get('/admin/chain/hotels/'.$this->two->id)->assertOk()->assertDontSee('Extra modules on top of the plan')->assertSee('Go-live checklist');
         $this->get('/admin/r/subscription-plans')->assertNotFound();
         $this->get('/admin/chain/invoices.csv')->assertNotFound();
-        $this->post('/admin/chain/selling', ['on' => 1])->assertRedirect();
+        \App\Support\AppSettings::set('sell_plans', '1'); // switched on from the server side only
         $this->get('/admin/r/subscription-plans')->assertOk();
         $this->get('/admin/chain')->assertSee('Subscription due');
     }

@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('role:owner')->prefix('chain')->name('chain.')->group(function () {
     Route::get('/', [Admin\ChainController::class, 'index'])->name('index');
     Route::post('/multi', [Admin\ChainController::class, 'multi'])->name('multi');
-    Route::post('/selling', [Admin\ChainController::class, 'selling'])->name('selling');
     Route::post('/hotels', [Admin\ChainController::class, 'store'])->name('store');
     Route::get('/hotels/{hotel}', [Admin\ChainController::class, 'hotel'])->name('hotel');
     Route::put('/hotels/{hotel}', [Admin\ChainController::class, 'update'])->name('update');

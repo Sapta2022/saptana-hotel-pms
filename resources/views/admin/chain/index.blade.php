@@ -59,5 +59,4 @@
 <p class="muted small">This creates the hotel, its manager's login (a random password is shown once), the ten standard departments (Front Office, Housekeeping, Restaurant, Kitchen, Laundry, Maintenance, Accounts, HR, Store and Management), message templates, housekeeping checklists, a starter menu and the go-live checklist. The manager then adds the department users from Departments &amp; logins. Each hotel's data is separate from every other hotel's.</p>
 </div>
 @endif
-<form method="post" action="{{ route('admin.chain.selling') }}" style="margin-top:18px" onsubmit="return confirm('{{ $sell ? 'Turn off plans and subscription billing? Every feature goes back on for every hotel.' : 'Turn on plans and subscription billing? This is only for selling the system as a monthly subscription.' }}')">@csrf<input type="hidden" name="on" value="{{ $sell ? 0 : 1 }}"><button class="btn sm ghost" type="submit">{{ $sell ? 'Turn off plans and subscription billing' : 'I sell this system as a monthly subscription' }}</button>@if (! $sell)<span class="muted small"> Leave this off if you sell it once: every feature is on for every hotel.</span>@endif</form>
 @endsection
